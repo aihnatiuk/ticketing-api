@@ -16,10 +16,10 @@ internal sealed class DeleteEventCommandHandler(
         CancellationToken cancellationToken = default
     )
     {
-        Event? @event = await events.GetByIdAsync(command.Id, cancellationToken);
+        Event? @event = await events.GetByIdAsync(command.EventId, cancellationToken);
         if (@event is null)
         {
-            return EventErrors.NotFound(command.Id);
+            return EventErrors.NotFound(command.EventId);
         }
 
         if (@event.Status != EventStatus.Created && @event.Status != EventStatus.Completed)
