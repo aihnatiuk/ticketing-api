@@ -20,6 +20,9 @@
     <Project Path="Modules/Catalog/Catalog.Infrastructure/Catalog.Infrastructure.csproj" />
     <Project Path="Modules/Catalog/Catalog.Presentation/Catalog.Presentation.csproj" />
   </Folder>
+  <Folder Name="/Modules/Catalog/Tests/">
+    <Project Path="Modules/Catalog/Tests/Catalog.UnitTests/Catalog.UnitTests.csproj" />
+  </Folder>
   <Folder Name="/Modules/Identity/">
     <Project Path="Modules/Identity/Identity.Contracts/Identity.Contracts.csproj" />
     <Project Path="Modules/Identity/Identity.Module/Identity.Module.csproj" />
