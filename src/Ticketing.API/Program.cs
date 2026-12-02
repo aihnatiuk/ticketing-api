@@ -13,6 +13,7 @@ builder
     .AddBookingModule(builder.Configuration)
     .AddPaymentModule(builder.Configuration);
 
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddOpenApi();
 
 WebApplication app = builder.Build();

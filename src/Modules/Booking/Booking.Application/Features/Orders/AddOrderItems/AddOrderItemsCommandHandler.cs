@@ -12,7 +12,8 @@ namespace Booking.Application.Features.Orders.AddOrderItems;
 internal sealed class AddOrderItemsCommandHandler(
     IOrderRepository orders,
     IOrderingService orderingService,
-    IUnitOfWork<BookingModule> unitOfWork
+    IUnitOfWork<BookingModule> unitOfWork,
+    TimeProvider timeProvider
 ) : ICommandHandler<AddOrderItemsCommand, OrderDto>
 {
     public async Task<Result<OrderDto>> HandleAsync(
@@ -36,7 +37,7 @@ internal sealed class AddOrderItemsCommandHandler(
             return OrderErrors.NotPending(order.Id);
         }
 
-        if (order.IsExpired())
+        if (order.IsExpired(now: timeProvider.GetUtcNow()))
         {
             return OrderErrors.Expired(order.Id);
         }
