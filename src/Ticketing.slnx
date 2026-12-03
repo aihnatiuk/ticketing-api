@@ -5,6 +5,7 @@
     <Project Path="BuildingBlocks/BuildingBlocks.Application/BuildingBlocks.Application.csproj" />
     <Project Path="BuildingBlocks/BuildingBlocks.Infrastructure/BuildingBlocks.Infrastructure.csproj" />
     <Project Path="BuildingBlocks/BuildingBlocks.Presentation/BuildingBlocks.Presentation.csproj" />
+    <Project Path="BuildingBlocks/BuildingBlocks.Tests/BuildingBlocks.Tests.csproj" />
   </Folder>
   <Folder Name="/Modules/" />
   <Folder Name="/Modules/Booking/">
@@ -24,6 +25,7 @@
     <Project Path="Modules/Catalog/Catalog.Presentation/Catalog.Presentation.csproj" />
   </Folder>
   <Folder Name="/Modules/Catalog/Tests/">
+    <Project Path="Modules/Catalog/Tests/Catalog.IntegrationTests/Catalog.IntegrationTests.csproj" />
     <Project Path="Modules/Catalog/Tests/Catalog.UnitTests/Catalog.UnitTests.csproj" />
   </Folder>
   <Folder Name="/Modules/Identity/">
