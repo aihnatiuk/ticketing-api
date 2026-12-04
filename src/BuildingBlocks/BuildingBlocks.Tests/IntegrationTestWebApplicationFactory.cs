@@ -14,9 +14,7 @@ using Xunit;
 
 namespace BuildingBlocks.Tests;
 
-public sealed class IntegrationTestWebApplicationFactory
-    : WebApplicationFactory<Program>,
-        IAsyncLifetime
+public class IntegrationTestWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     /// <summary>
     /// Module integration tests won't run a message broker container and won't test event publishing and consuming.
@@ -62,8 +60,15 @@ public sealed class IntegrationTestWebApplicationFactory
             {
                 services.Remove(service);
             }
+
+            ConfigureModuleTestServices(services);
         });
     }
+
+    /// <summary>
+    /// Lets a module-specific factory override services of the test host.
+    /// </summary>
+    protected virtual void ConfigureModuleTestServices(IServiceCollection services) { }
 
     public async ValueTask InitializeAsync()
     {

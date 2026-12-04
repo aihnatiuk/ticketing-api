@@ -14,6 +14,7 @@ public class CatalogIntegrationTestBase : IntegrationTestBase
         : base(factory)
     {
         DbContext = Services.GetRequiredService<CatalogDbContext>();
+        DbContext.ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
     }
 
     internal CatalogDbContext DbContext { get; }

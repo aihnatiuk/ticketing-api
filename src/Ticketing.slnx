@@ -15,6 +15,7 @@
     <Project Path="Modules/Booking/Booking.Presentation/Booking.Presentation.csproj" />
   </Folder>
   <Folder Name="/Modules/Booking/Tests/">
+    <Project Path="Modules/Booking/Tests/Booking.IntegrationTests/Booking.IntegrationTests.csproj" />
     <Project Path="Modules/Booking/Tests/Booking.UnitTests/Booking.UnitTests.csproj" />
   </Folder>
   <Folder Name="/Modules/Catalog/">
