@@ -8,7 +8,10 @@ public sealed class DedicatedSeat : Entity<long>
 {
     public long EventId { get; init; }
 
-    public long SeatId { get; init; }
+    /// <summary>
+    /// Points to the Catalog seat.
+    /// </summary>
+    public long SeatId { get; init; } // TODO: Rename this to "CatalogSeatId" to eliminate confusion.
 
     public SeatStatus Status { get; private set; } = SeatStatus.Available;
 
