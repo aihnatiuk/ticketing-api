@@ -9,7 +9,7 @@ internal sealed class GeneralSeatConfiguration : IEntityTypeConfiguration<Genera
     public void Configure(EntityTypeBuilder<GeneralSeat> builder)
     {
         builder.ToTable(
-            "GeneralSeats",
+            "GeneralSeats", // TODO: Rename this to "GeneralAdmission", update the related CheckConstraint to eliminate confusion.
             t =>
                 t.HasCheckConstraint(
                     "CK_GeneralSeats_Availability",

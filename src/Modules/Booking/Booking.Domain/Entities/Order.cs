@@ -16,7 +16,7 @@ public sealed class Order : Entity<long>
     /// <summary>
     /// The time given to retry the payment after a failed attempt.
     /// </summary>
-    public static readonly TimeSpan PaymentRetryTimeout = TimeSpan.FromMinutes(1);
+    public static readonly TimeSpan PaymentRetryWindow = TimeSpan.FromMinutes(1);
 
     private readonly List<OrderItem> _orderItems = [];
 
@@ -53,11 +53,10 @@ public sealed class Order : Entity<long>
         Guid userId,
         long eventId,
         string currency,
-        IEnumerable<OrderItem>? items
+        IEnumerable<OrderItem>? items,
+        DateTimeOffset now
     )
     {
-        DateTimeOffset now = DateTimeOffset.UtcNow;
-
         Order order = new()
         {
             CreatedAt = now,
@@ -180,7 +179,7 @@ public sealed class Order : Entity<long>
     /// <param name="failedAttempts">Number of failed payments of the order, including the one that just failed.</param>
     /// <returns>True if attempts are exhausted and the reserved seats must be released.</returns>
     /// <exception cref="DomainInvariantException">The order is not awaiting payment.</exception>
-    public bool FailPayment(int failedAttempts)
+    public bool FailPayment(int failedAttempts, DateTimeOffset now)
     {
         if (Status != OrderStatus.PaymentProcessing)
         {
@@ -200,17 +199,17 @@ public sealed class Order : Entity<long>
         }
 
         Status = OrderStatus.Pending;
-        if (ExpiresAt - DateTimeOffset.UtcNow < PaymentRetryTimeout)
+        if (ExpiresAt - now < PaymentRetryWindow)
         {
             // Extend reservation so that the user can safely retry payment up to MaxPaymentAttempts
             // without order being automatically expired and reservations released.
-            ExpiresAt = ExpiresAt.Add(PaymentRetryTimeout);
+            ExpiresAt = ExpiresAt.Add(PaymentRetryWindow);
         }
 
         return false;
     }
 
-    public bool IsExpired() => ExpiresAt <= DateTimeOffset.UtcNow;
+    public bool IsExpired(DateTimeOffset now) => ExpiresAt <= now;
 
     private void OnOrderItemsChanged()
     {

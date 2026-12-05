@@ -3,6 +3,7 @@ using BuildingBlocks.Domain.Results;
 using Catalog.Application.Abstractions;
 using Catalog.Domain.Entities;
 using Catalog.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace Catalog.Application.Features.Events.UpdateEvent;
 
@@ -38,7 +39,14 @@ internal sealed class UpdateEventCommandHandler(
         @event.EndsAt = command.EndsAt;
         @event.Currency = command.Currency;
 
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return EventErrors.ConcurrentModification(@event.Id);
+        }
 
         return Result.Success();
     }

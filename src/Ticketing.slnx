@@ -5,6 +5,7 @@
     <Project Path="BuildingBlocks/BuildingBlocks.Application/BuildingBlocks.Application.csproj" />
     <Project Path="BuildingBlocks/BuildingBlocks.Infrastructure/BuildingBlocks.Infrastructure.csproj" />
     <Project Path="BuildingBlocks/BuildingBlocks.Presentation/BuildingBlocks.Presentation.csproj" />
+    <Project Path="BuildingBlocks/BuildingBlocks.Tests/BuildingBlocks.Tests.csproj" />
   </Folder>
   <Folder Name="/Modules/" />
   <Folder Name="/Modules/Booking/">
@@ -13,12 +14,20 @@
     <Project Path="Modules/Booking/Booking.Infrastructure/Booking.Infrastructure.csproj" />
     <Project Path="Modules/Booking/Booking.Presentation/Booking.Presentation.csproj" />
   </Folder>
+  <Folder Name="/Modules/Booking/Tests/">
+    <Project Path="Modules/Booking/Tests/Booking.IntegrationTests/Booking.IntegrationTests.csproj" />
+    <Project Path="Modules/Booking/Tests/Booking.UnitTests/Booking.UnitTests.csproj" />
+  </Folder>
   <Folder Name="/Modules/Catalog/">
     <Project Path="Modules/Catalog/Catalog.Application/Catalog.Application.csproj" />
     <Project Path="Modules/Catalog/Catalog.Contracts/Catalog.Contracts.csproj" />
     <Project Path="Modules/Catalog/Catalog.Domain/Catalog.Domain.csproj" />
     <Project Path="Modules/Catalog/Catalog.Infrastructure/Catalog.Infrastructure.csproj" />
     <Project Path="Modules/Catalog/Catalog.Presentation/Catalog.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Catalog/Tests/">
+    <Project Path="Modules/Catalog/Tests/Catalog.IntegrationTests/Catalog.IntegrationTests.csproj" />
+    <Project Path="Modules/Catalog/Tests/Catalog.UnitTests/Catalog.UnitTests.csproj" />
   </Folder>
   <Folder Name="/Modules/Identity/">
     <Project Path="Modules/Identity/Identity.Contracts/Identity.Contracts.csproj" />
