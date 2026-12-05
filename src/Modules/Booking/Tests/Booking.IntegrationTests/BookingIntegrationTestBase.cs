@@ -48,10 +48,33 @@ public abstract class BookingIntegrationTestBase : IntegrationTestBase
         return seats;
     }
 
+    protected async Task<DedicatedSeat[]> GivenReservedDedicatedSeats(
+        long eventId,
+        long orderId,
+        params long[] seatIds
+    )
+    {
+        DedicatedSeat[] seats =
+        [
+            .. seatIds.Select(seatId => new DedicatedSeat { EventId = eventId, SeatId = seatId }),
+        ];
+
+        foreach (DedicatedSeat seat in seats)
+        {
+            seat.Reserve(orderId);
+        }
+
+        DbContext.DedicatedSeats.AddRange(seats);
+        await DbContext.SaveChangesAsync(CancellationToken);
+
+        return seats;
+    }
+
     protected async Task<GeneralSeat> GivenAvailableGeneralAdmissionSeat(
         long eventId,
         long sectionId,
-        int capacity
+        int capacity,
+        int? availableSeats = null
     )
     {
         GeneralSeat generalSeat = new()
@@ -59,7 +82,7 @@ public abstract class BookingIntegrationTestBase : IntegrationTestBase
             EventId = eventId,
             SectionId = sectionId,
             TotalSeats = capacity,
-            AvailableSeats = capacity,
+            AvailableSeats = availableSeats ?? capacity,
         };
 
         DbContext.GeneralSeats.Add(generalSeat);
