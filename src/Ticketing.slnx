@@ -41,5 +41,8 @@
     <Project Path="Modules/Payment/Payment.Contracts/Payment.Contracts.csproj" />
     <Project Path="Modules/Payment/Payment.Module/Payment.Module.csproj" />
   </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/E2ETests/E2ETests.csproj" />
+  </Folder>
   <Project Path="Ticketing.API/Ticketing.API.csproj" Id="cc9ad97a-6232-4b0c-a66b-78221e9036eb" />
 </Solution>

@@ -2,6 +2,7 @@ using System.Data.Common;
 using BuildingBlocks.Infrastructure.Messaging.Outbox;
 using BuildingBlocks.Infrastructure.Messaging.RabbitMq;
 using BuildingBlocks.Infrastructure.Persistence;
+using BuildingBlocks.Tests.Containers;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -27,12 +28,7 @@ public class IntegrationTestWebApplicationFactory : WebApplicationFactory<Progra
         typeof(OutboxProcessor<,>),
     ];
 
-    private readonly MsSqlContainer _dbContainer = new MsSqlBuilder(
-        "mcr.microsoft.com/mssql/server:2025-latest"
-    )
-        .WithPassword(MsSqlBuilder.DefaultPassword)
-        .Build();
-
+    private readonly MsSqlContainer _dbContainer = MsSqlContainerFactory.CreateContainer();
     private DbConnection? _dbConnection;
 
     private Respawner? _respawner;

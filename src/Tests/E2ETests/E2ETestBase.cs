@@ -1,0 +1,42 @@
+using E2ETests.ApiClients;
+using E2ETests.Utils;
+
+namespace E2ETests;
+
+public class E2ETestBase : IAsyncLifetime
+{
+    private readonly E2ETestWebApplicationFactory _factory;
+    private readonly HttpClient _apiClient;
+
+    protected readonly CancellationToken CancellationToken = TestContext.Current.CancellationToken;
+
+    public E2ETestBase(E2ETestWebApplicationFactory factory)
+    {
+        _factory = factory;
+
+        _apiClient = _factory.CreateClient();
+        CatalogApi = new CatalogApi(_apiClient);
+        BookingApi = new BookingApi(_apiClient);
+        PaymentApi = new PaymentApi(_apiClient);
+
+        TestScenario = new TestScenario(CatalogApi, BookingApi, CancellationToken);
+    }
+
+    protected CatalogApi CatalogApi { get; }
+
+    protected BookingApi BookingApi { get; }
+
+    protected PaymentApi PaymentApi { get; }
+
+    protected TestScenario TestScenario { get; }
+
+    public async ValueTask InitializeAsync() => await _factory.ResetDatabaseAsync();
+
+    public ValueTask DisposeAsync()
+    {
+        _apiClient.Dispose();
+        GC.SuppressFinalize(this);
+
+        return ValueTask.CompletedTask;
+    }
+}
