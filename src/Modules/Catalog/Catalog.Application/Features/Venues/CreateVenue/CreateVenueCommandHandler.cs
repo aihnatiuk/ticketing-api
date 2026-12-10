@@ -5,10 +5,8 @@ using Catalog.Domain.Entities;
 
 namespace Catalog.Application.Features.Venues.CreateVenue;
 
-internal sealed class CreateVenueCommandHandler(
-    IVenueRepository venues,
-    IUnitOfWork<CatalogModule> unitOfWork
-) : ICommandHandler<CreateVenueCommand, long>
+internal sealed class CreateVenueCommandHandler(IVenueRepository venues, IUnitOfWork<CatalogModule> unitOfWork)
+    : ICommandHandler<CreateVenueCommand, long>
 {
     public async Task<Result<long>> HandleAsync(
         CreateVenueCommand command,

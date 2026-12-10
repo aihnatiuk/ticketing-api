@@ -8,8 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Catalog.Application.Features.Venues.GetVenues;
 
-internal sealed class GetVenuesQueryHandler(ICatalogDbContext db)
-    : IQueryHandler<GetVenuesQuery, PagedResult<VenueDto>>
+internal sealed class GetVenuesQueryHandler(ICatalogDbContext db) : IQueryHandler<GetVenuesQuery, PagedResult<VenueDto>>
 {
     public async Task<Result<PagedResult<VenueDto>>> HandleAsync(
         GetVenuesQuery query,

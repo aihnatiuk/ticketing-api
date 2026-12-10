@@ -12,13 +12,7 @@ public class OrderTests
     public void Create_SetsOrderPropertiesAndExpiration()
     {
         DateTimeOffset createdTime = Now;
-        Order order = Order.Create(
-            userId: Guid.NewGuid(),
-            eventId: 1,
-            currency: "USD",
-            items: null,
-            createdTime
-        );
+        Order order = Order.Create(userId: Guid.NewGuid(), eventId: 1, currency: "USD", items: null, createdTime);
 
         Assert.Equal(createdTime, order.CreatedAt);
         Assert.Equal(order.CreatedAt.Add(Order.ExpirationTimeout), order.ExpiresAt);
@@ -33,21 +27,10 @@ public class OrderTests
         OrderItem[] items =
         [
             OrderItem.CreateDedicatedSeat(seatId: 1, ticketTypeId: 10, price: 25m),
-            OrderItem.CreateGeneralAdmission(
-                sectionId: 2,
-                ticketTypeId: 20,
-                quantity: 3,
-                price: 15m
-            ),
+            OrderItem.CreateGeneralAdmission(sectionId: 2, ticketTypeId: 20, quantity: 3, price: 15m),
         ];
 
-        Order order = Order.Create(
-            userId: Guid.NewGuid(),
-            eventId: 1,
-            currency: "USD",
-            items: items,
-            Now
-        );
+        Order order = Order.Create(userId: Guid.NewGuid(), eventId: 1, currency: "USD", items: items, Now);
 
         Assert.Equal(70m, order.TotalPrice);
         Assert.Equal(items, order.OrderItems);
@@ -57,12 +40,7 @@ public class OrderTests
     public void AddItems_WhenOrderIsPending_AddsItemsAndRecalculatesTotalPriceAndRevision()
     {
         Order order = CreateOrder();
-        OrderItem item = OrderItem.CreateGeneralAdmission(
-            sectionId: 2,
-            ticketTypeId: 20,
-            quantity: 2,
-            price: 15m
-        );
+        OrderItem item = OrderItem.CreateGeneralAdmission(sectionId: 2, ticketTypeId: 20, quantity: 2, price: 15m);
         int initialRevision = order.Revision;
 
         order.AddItems([item]);
@@ -75,18 +53,10 @@ public class OrderTests
     [Fact]
     public void AddItems_WhenDedicatedSeatIsAlreadyInOrder_ThrowsAndKeepsOrderUnchanged()
     {
-        OrderItem existingSeat = OrderItem.CreateDedicatedSeat(
-            seatId: 1,
-            ticketTypeId: 10,
-            price: 25m
-        );
+        OrderItem existingSeat = OrderItem.CreateDedicatedSeat(seatId: 1, ticketTypeId: 10, price: 25m);
         Order order = CreateOrder(existingSeat);
         int initialRevision = order.Revision;
-        OrderItem duplicateSeat = OrderItem.CreateDedicatedSeat(
-            seatId: 1,
-            ticketTypeId: 20,
-            price: 30m
-        );
+        OrderItem duplicateSeat = OrderItem.CreateDedicatedSeat(seatId: 1, ticketTypeId: 20, price: 30m);
 
         Assert.Throws<DomainInvariantException>(() => order.AddItems([duplicateSeat]));
 
@@ -102,16 +72,8 @@ public class OrderTests
         int initialRevision = order.Revision;
 
         const long duplicateSeatId = 1;
-        OrderItem firstSeat = OrderItem.CreateDedicatedSeat(
-            seatId: duplicateSeatId,
-            ticketTypeId: 10,
-            price: 25m
-        );
-        OrderItem duplicateSeat = OrderItem.CreateDedicatedSeat(
-            seatId: duplicateSeatId,
-            ticketTypeId: 20,
-            price: 30m
-        );
+        OrderItem firstSeat = OrderItem.CreateDedicatedSeat(seatId: duplicateSeatId, ticketTypeId: 10, price: 25m);
+        OrderItem duplicateSeat = OrderItem.CreateDedicatedSeat(seatId: duplicateSeatId, ticketTypeId: 20, price: 30m);
 
         Assert.Throws<DomainInvariantException>(() => order.AddItems([firstSeat, duplicateSeat]));
 
@@ -129,11 +91,7 @@ public class OrderTests
             quantity: 2,
             price: 15m
         );
-        OrderItem remainingItem = OrderItem.CreateDedicatedSeat(
-            seatId: 1,
-            ticketTypeId: 10,
-            price: 25m
-        );
+        OrderItem remainingItem = OrderItem.CreateDedicatedSeat(seatId: 1, ticketTypeId: 10, price: 25m);
         Order order = CreateOrder(removedItem, remainingItem);
         int initialRevision = order.Revision;
 
@@ -148,9 +106,7 @@ public class OrderTests
     [Fact]
     public void RemoveItem_WhenItemDoesNotExist_ReturnsFalseWithoutChangingOrder()
     {
-        Order order = CreateOrder(
-            OrderItem.CreateDedicatedSeat(seatId: 1, ticketTypeId: 10, price: 25m)
-        );
+        Order order = CreateOrder(OrderItem.CreateDedicatedSeat(seatId: 1, ticketTypeId: 10, price: 25m));
         int initialRevision = order.Revision;
 
         bool removed = order.RemoveItem(itemId: 999);
@@ -266,10 +222,7 @@ public class OrderTests
         DateTimeOffset initialExpiration = order.ExpiresAt;
         int initialRevision = order.Revision;
 
-        bool attemptsExhausted = order.FailPayment(
-            failedAttempts: Order.MaxPaymentAttempts - 1,
-            Now
-        );
+        bool attemptsExhausted = order.FailPayment(failedAttempts: Order.MaxPaymentAttempts - 1, Now);
 
         Assert.False(attemptsExhausted);
         Assert.Equal(OrderStatus.Pending, order.Status);
@@ -301,17 +254,11 @@ public class OrderTests
 
         DateTimeOffset now = order.ExpiresAt.Subtract(Order.PaymentRetryWindow).AddSeconds(1);
 
-        bool attemptsExhausted = order.FailPayment(
-            failedAttempts: Order.MaxPaymentAttempts - 1,
-            now
-        );
+        bool attemptsExhausted = order.FailPayment(failedAttempts: Order.MaxPaymentAttempts - 1, now);
 
         Assert.False(attemptsExhausted);
         Assert.Equal(OrderStatus.Pending, order.Status);
-        Assert.Equal(
-            Order.ExpirationTimeout + Order.PaymentRetryWindow,
-            order.ExpiresAt - order.CreatedAt
-        );
+        Assert.Equal(Order.ExpirationTimeout + Order.PaymentRetryWindow, order.ExpiresAt - order.CreatedAt);
     }
 
     [Fact]
@@ -332,12 +279,6 @@ public class OrderTests
 
     private static Order CreateOrder(params OrderItem[] items)
     {
-        return Order.Create(
-            userId: Guid.NewGuid(),
-            eventId: 1,
-            currency: "USD",
-            items: items,
-            now: Now
-        );
+        return Order.Create(userId: Guid.NewGuid(), eventId: 1, currency: "USD", items: items, now: Now);
     }
 }

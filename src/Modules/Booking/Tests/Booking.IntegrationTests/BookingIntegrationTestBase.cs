@@ -32,18 +32,11 @@ public abstract class BookingIntegrationTestBase : IntegrationTestBase
         await base.InitializeAsync();
     }
 
-    protected async Task<DedicatedSeat[]> GivenAvailableDedicatedSeats(
-        long eventId,
-        params long[] seatIds
-    )
+    protected async Task<DedicatedSeat[]> GivenAvailableDedicatedSeats(long eventId, params long[] seatIds)
     {
         DedicatedSeat[] seats =
         [
-            .. seatIds.Select(seatId => new DedicatedSeat
-            {
-                EventId = eventId,
-                CatalogSeatId = seatId,
-            }),
+            .. seatIds.Select(seatId => new DedicatedSeat { EventId = eventId, CatalogSeatId = seatId }),
         ];
 
         DbContext.DedicatedSeats.AddRange(seats);
@@ -52,19 +45,11 @@ public abstract class BookingIntegrationTestBase : IntegrationTestBase
         return seats;
     }
 
-    protected async Task<DedicatedSeat[]> GivenReservedDedicatedSeats(
-        long eventId,
-        long orderId,
-        params long[] seatIds
-    )
+    protected async Task<DedicatedSeat[]> GivenReservedDedicatedSeats(long eventId, long orderId, params long[] seatIds)
     {
         DedicatedSeat[] seats =
         [
-            .. seatIds.Select(seatId => new DedicatedSeat
-            {
-                EventId = eventId,
-                CatalogSeatId = seatId,
-            }),
+            .. seatIds.Select(seatId => new DedicatedSeat { EventId = eventId, CatalogSeatId = seatId }),
         ];
 
         foreach (DedicatedSeat seat in seats)

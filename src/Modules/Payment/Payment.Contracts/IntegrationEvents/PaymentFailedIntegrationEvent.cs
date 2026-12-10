@@ -9,8 +9,4 @@ namespace Payment.Contracts.IntegrationEvents;
 /// <param name="OrderId">The order the payment belongs to.</param>
 /// <param name="FailedAttempts">Number of failed payments of the order, including this one.</param>
 [IntegrationEvent(IPaymentModule.Name, "payment-failed")]
-public sealed record PaymentFailedIntegrationEvent(
-    long PaymentId,
-    long OrderId,
-    int FailedAttempts
-);
+public sealed record PaymentFailedIntegrationEvent(long PaymentId, long OrderId, int FailedAttempts);

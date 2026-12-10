@@ -60,9 +60,7 @@ internal sealed class RabbitMqConsumerHostedService<TModule>(
 
         try
         {
-            IConnection connection = await connectionProvider.GetConsumerConnectionAsync(
-                stoppingToken
-            );
+            IConnection connection = await connectionProvider.GetConsumerConnectionAsync(stoppingToken);
             channel = await connection.CreateChannelAsync(cancellationToken: stoppingToken);
 
             await RabbitMqTopology.DeclareDeadLetterExchangeAsync(
@@ -76,11 +74,7 @@ internal sealed class RabbitMqConsumerHostedService<TModule>(
 
             foreach (IntegrationEventSubscription<TModule> subscription in all)
             {
-                await RabbitMqTopology.DeclareEventsExchangeAsync(
-                    channel,
-                    subscription.SourceExchange,
-                    stoppingToken
-                );
+                await RabbitMqTopology.DeclareEventsExchangeAsync(channel, subscription.SourceExchange, stoppingToken);
                 await RabbitMqTopology.DeclareConsumerQueueAsync(
                     channel,
                     subscription.QueueName,
@@ -91,15 +85,9 @@ internal sealed class RabbitMqConsumerHostedService<TModule>(
                 );
 
                 var consumer = new AsyncEventingBasicConsumer(channel);
-                consumer.ReceivedAsync += (_, args) =>
-                    OnReceivedAsync(channel, subscription, args, stoppingToken);
+                consumer.ReceivedAsync += (_, args) => OnReceivedAsync(channel, subscription, args, stoppingToken);
 
-                await channel.BasicConsumeAsync(
-                    subscription.QueueName,
-                    autoAck: false,
-                    consumer,
-                    stoppingToken
-                );
+                await channel.BasicConsumeAsync(subscription.QueueName, autoAck: false, consumer, stoppingToken);
             }
 
             return channel;
@@ -134,18 +122,11 @@ internal sealed class RabbitMqConsumerHostedService<TModule>(
         {
             if (!Guid.TryParse(args.BasicProperties.MessageId, out Guid messageId))
             {
-                throw new JsonException(
-                    $"Message has no valid {nameof(args.BasicProperties.MessageId)}."
-                );
+                throw new JsonException($"Message has no valid {nameof(args.BasicProperties.MessageId)}.");
             }
 
             await using AsyncServiceScope scope = scopeFactory.CreateAsyncScope();
-            await subscription.ProcessAsync(
-                scope.ServiceProvider,
-                messageId,
-                args.Body,
-                cancellationToken
-            );
+            await subscription.ProcessAsync(scope.ServiceProvider, messageId, args.Body, cancellationToken);
 
             await channel.BasicAckAsync(args.DeliveryTag, multiple: false, cancellationToken);
         }
@@ -157,12 +138,7 @@ internal sealed class RabbitMqConsumerHostedService<TModule>(
                 args.BasicProperties.MessageId,
                 subscription.QueueName
             );
-            await channel.BasicNackAsync(
-                args.DeliveryTag,
-                multiple: false,
-                requeue: false,
-                cancellationToken
-            );
+            await channel.BasicNackAsync(args.DeliveryTag, multiple: false, requeue: false, cancellationToken);
         }
     }
 }

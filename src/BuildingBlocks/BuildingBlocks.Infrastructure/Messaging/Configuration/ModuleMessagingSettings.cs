@@ -11,6 +11,5 @@ internal static class ModuleMessagingSettings<TModule>
 {
     public static string Exchange => RabbitMqNaming.EventsExchange(TModule.ModuleName);
 
-    public static string DeadLetterExchange =>
-        RabbitMqNaming.DeadLetterExchange(TModule.ModuleName);
+    public static string DeadLetterExchange => RabbitMqNaming.DeadLetterExchange(TModule.ModuleName);
 }

@@ -39,13 +39,8 @@ internal sealed class GetSectionSeatMapQueryHandler(ICatalogDbContext dbContext)
         }
 
         List<SeatMapPriceDto> sectionPricing = await dbContext
-            .EventPrices.Where(x =>
-                x.EventId == @event.Id && x.PricingZoneId == section.PricingZoneId
-            )
-            .Select(x => new SeatMapPriceDto(
-                new TicketTypeDto(x.TicketType!.Id, x.TicketType.Label),
-                x.Amount
-            ))
+            .EventPrices.Where(x => x.EventId == @event.Id && x.PricingZoneId == section.PricingZoneId)
+            .Select(x => new SeatMapPriceDto(new TicketTypeDto(x.TicketType!.Id, x.TicketType.Label), x.Amount))
             .ToListAsync(cancellationToken);
 
         List<SeatMapRowDto>? rows = null;
@@ -57,9 +52,7 @@ internal sealed class GetSectionSeatMapQueryHandler(ICatalogDbContext dbContext)
                 .Select(r => new SeatMapRowDto(
                     r.Id,
                     r.Label,
-                    r.Seats.OrderBy(s => s.Label)
-                        .Select(s => new SeatMapSeatDto(s.Id, s.Label))
-                        .ToList()
+                    r.Seats.OrderBy(s => s.Label).Select(s => new SeatMapSeatDto(s.Id, s.Label)).ToList()
                 ))
                 .ToListAsync(cancellationToken);
         }

@@ -37,9 +37,7 @@ public sealed class DedicatedSeat : Entity<long>
     {
         if (Status != SeatStatus.Reserved)
         {
-            throw new DomainInvariantException(
-                $"Seat '{CatalogSeatId}' is {Status} and cannot be sold."
-            );
+            throw new DomainInvariantException($"Seat '{CatalogSeatId}' is {Status} and cannot be sold.");
         }
 
         Status = SeatStatus.Sold;

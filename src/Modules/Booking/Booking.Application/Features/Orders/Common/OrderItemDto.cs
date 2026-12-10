@@ -13,12 +13,5 @@ public sealed record OrderItemDto(
 )
 {
     public static OrderItemDto FromDomain(OrderItem item) =>
-        new(
-            item.Id,
-            item.CatalogRefId,
-            item.Type,
-            item.TicketTypeId,
-            item.Quantity,
-            item.UnitPrice
-        );
+        new(item.Id, item.CatalogRefId, item.Type, item.TicketTypeId, item.Quantity, item.UnitPrice);
 }

@@ -28,9 +28,7 @@ public class SectionsController : ControllerBase
         command = command with { SectionId = sectionId };
         Result<IReadOnlyList<long>> result = await handler.HandleAsync(command, cancellationToken);
 
-        return result.IsSuccess
-            ? StatusCode(StatusCodes.Status201Created, result.Value)
-            : this.ToProblem(result.Error);
+        return result.IsSuccess ? StatusCode(StatusCodes.Status201Created, result.Value) : this.ToProblem(result.Error);
     }
 
     [HttpGet("{sectionId:long}/rows")]

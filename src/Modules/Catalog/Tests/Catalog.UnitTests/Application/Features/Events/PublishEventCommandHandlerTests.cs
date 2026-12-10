@@ -62,9 +62,7 @@ public class PublishEventCommandHandlerTests
     {
         Event eventStub = GetEventStub();
         eventStub.Publish();
-        _eventsMock
-            .Setup(x => x.GetByIdAsync(_command.EventId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(eventStub);
+        _eventsMock.Setup(x => x.GetByIdAsync(_command.EventId, It.IsAny<CancellationToken>())).ReturnsAsync(eventStub);
         Error expectedError = EventErrors.NotPublishable(_command.EventId, eventStub.Status);
 
         Result result = await _sut.HandleAsync(_command, _cancellationToken);
@@ -77,10 +75,7 @@ public class PublishEventCommandHandlerTests
     public async Task VenueLayoutIsIncomplete_ReturnsLayoutIncompleteErrorAndDoesNotPublish()
     {
         Event eventStub = SetupEvent();
-        List<LayoutViolation> violations =
-        [
-            new LayoutViolation(LayoutViolationCode.NoSections, []),
-        ];
+        List<LayoutViolation> violations = [new LayoutViolation(LayoutViolationCode.NoSections, [])];
         SetupLayout(eventStub.VenueId, violations);
         Error expectedError = VenueErrors.LayoutIncomplete(eventStub.VenueId, violations);
 
@@ -115,9 +110,7 @@ public class PublishEventCommandHandlerTests
         SetupZonesWithoutPrices(eventStub, unpricedZoneIds: []);
         SetupAvailability(eventStub.VenueId, new EventAvailabilitySnapshot([], []));
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            _sut.HandleAsync(_command, _cancellationToken)
-        );
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _sut.HandleAsync(_command, _cancellationToken));
 
         AssertNotPublished(eventStub);
     }
@@ -147,9 +140,7 @@ public class PublishEventCommandHandlerTests
             .Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException());
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            _sut.HandleAsync(_command, _cancellationToken)
-        );
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _sut.HandleAsync(_command, _cancellationToken));
     }
 
     [Fact]
@@ -213,9 +204,7 @@ public class PublishEventCommandHandlerTests
     private Event SetupEvent()
     {
         Event eventStub = GetEventStub();
-        _eventsMock
-            .Setup(x => x.GetByIdAsync(_command.EventId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(eventStub);
+        _eventsMock.Setup(x => x.GetByIdAsync(_command.EventId, It.IsAny<CancellationToken>())).ReturnsAsync(eventStub);
 
         return eventStub;
     }
@@ -230,13 +219,7 @@ public class PublishEventCommandHandlerTests
     private void SetupZonesWithoutPrices(Event eventStub, IReadOnlyList<long> unpricedZoneIds)
     {
         _publishingReaderMock
-            .Setup(x =>
-                x.GetZonesWithoutPricesAsync(
-                    eventStub.Id,
-                    eventStub.VenueId,
-                    It.IsAny<CancellationToken>()
-                )
-            )
+            .Setup(x => x.GetZonesWithoutPricesAsync(eventStub.Id, eventStub.VenueId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(unpricedZoneIds);
     }
 

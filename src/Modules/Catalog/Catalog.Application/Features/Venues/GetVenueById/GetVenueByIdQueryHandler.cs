@@ -7,17 +7,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Catalog.Application.Features.Venues.GetVenueById;
 
-internal sealed class GetVenueByIdQueryHandler(ICatalogDbContext db)
-    : IQueryHandler<GetVenueByIdQuery, VenueDto>
+internal sealed class GetVenueByIdQueryHandler(ICatalogDbContext db) : IQueryHandler<GetVenueByIdQuery, VenueDto>
 {
     public async Task<Result<VenueDto>> HandleAsync(
         GetVenueByIdQuery query,
         CancellationToken cancellationToken = default
     )
     {
-        Venue? venue = await db
-            .Venues.AsNoTracking()
-            .FirstOrDefaultAsync(v => v.Id == query.Id, cancellationToken);
+        Venue? venue = await db.Venues.AsNoTracking().FirstOrDefaultAsync(v => v.Id == query.Id, cancellationToken);
 
         if (venue is null)
         {

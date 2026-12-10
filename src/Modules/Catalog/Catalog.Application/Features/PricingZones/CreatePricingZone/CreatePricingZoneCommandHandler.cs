@@ -22,14 +22,7 @@ internal sealed class CreatePricingZoneCommandHandler(
             return VenueErrors.NotFound(command.VenueId);
         }
 
-        if (
-            await pricingZones.LabelExistsAsync(
-                command.VenueId,
-                command.Label,
-                null,
-                cancellationToken
-            )
-        )
+        if (await pricingZones.LabelExistsAsync(command.VenueId, command.Label, null, cancellationToken))
         {
             return PricingZoneErrors.LabelTaken(command.Label);
         }

@@ -24,11 +24,7 @@ internal sealed class GetAvailabilityQueryHandler(IBookingDbContext db)
             .GeneralAdmissions.AsNoTracking()
             .Where(s => s.EventId == query.EventId)
             .OrderBy(s => s.CatalogSectionId)
-            .Select(s => new GeneralSeatAvailabilityDto(
-                s.CatalogSectionId,
-                s.TotalSeats,
-                s.AvailableSeats
-            ))
+            .Select(s => new GeneralSeatAvailabilityDto(s.CatalogSectionId, s.TotalSeats, s.AvailableSeats))
             .ToListAsync(cancellationToken);
 
         if (dedicatedSeats.Count == 0 && generalSeats.Count == 0)

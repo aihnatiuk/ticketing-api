@@ -60,10 +60,7 @@ public class CreateEventCommandHandlerTests
     public async Task VenueLayoutIsIncomplete_ReturnsLayoutIncompleteErrorAndDoesNotSave()
     {
         SetupVenueExists();
-        List<LayoutViolation> violations =
-        [
-            new LayoutViolation(LayoutViolationCode.NoSections, []),
-        ];
+        List<LayoutViolation> violations = [new LayoutViolation(LayoutViolationCode.NoSections, [])];
         SetupLayout(violations);
         Error expectedError = VenueErrors.LayoutIncomplete(_command.VenueId, violations);
 
@@ -115,17 +112,13 @@ public class CreateEventCommandHandlerTests
 
     private void SetupVenueExists(bool exists = true)
     {
-        _venuesMock
-            .Setup(x => x.ExistsAsync(_command.VenueId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(exists);
+        _venuesMock.Setup(x => x.ExistsAsync(_command.VenueId, It.IsAny<CancellationToken>())).ReturnsAsync(exists);
     }
 
     private void SetupLayout(IReadOnlyList<LayoutViolation> violations)
     {
         _layoutValidatorMock
-            .Setup(x =>
-                x.ValidateAsync(_command.VenueId, It.IsAny<int>(), It.IsAny<CancellationToken>())
-            )
+            .Setup(x => x.ValidateAsync(_command.VenueId, It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(violations);
     }
 

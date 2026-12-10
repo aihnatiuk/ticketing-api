@@ -22,10 +22,7 @@ public class OrderCheckoutTests(E2ETestWebApplicationFactory factory) : E2ETestB
         const int additionalAdmissionQuantity = 2;
 
         OrderDto order = await BookingApi.CreateOrderAsync(
-            new CreateOrderCommand(
-                @event.EventId,
-                OrderItems(@event, initialSeatIds, initialAdmissionQuantity)
-            ),
+            new CreateOrderCommand(@event.EventId, OrderItems(@event, initialSeatIds, initialAdmissionQuantity)),
             CancellationToken
         );
         Assert.Equal(OrderStatus.Pending, order.Status);
@@ -40,26 +37,14 @@ public class OrderCheckoutTests(E2ETestWebApplicationFactory factory) : E2ETestB
         OrderItemDto seatItemToRemove = order.Items.Single(item =>
             item.Type == OrderItemType.DedicatedSeat && item.CatalogRefId == removedSeatId
         );
-        order = await BookingApi.RemoveItemFromOrderAsync(
-            order.Id,
-            seatItemToRemove.Id,
-            CancellationToken
-        );
+        order = await BookingApi.RemoveItemFromOrderAsync(order.Id, seatItemToRemove.Id, CancellationToken);
 
         OrderItemDto admissionItemToRemove = order.Items.Single(item =>
-            item.Type == OrderItemType.GeneralAdmission
-            && item.Quantity == additionalAdmissionQuantity
+            item.Type == OrderItemType.GeneralAdmission && item.Quantity == additionalAdmissionQuantity
         );
-        order = await BookingApi.RemoveItemFromOrderAsync(
-            order.Id,
-            admissionItemToRemove.Id,
-            CancellationToken
-        );
+        order = await BookingApi.RemoveItemFromOrderAsync(order.Id, admissionItemToRemove.Id, CancellationToken);
 
-        PaymentInitiatedDto payment = await BookingApi.InitiatePaymentAsync(
-            order.Id,
-            CancellationToken
-        );
+        PaymentInitiatedDto payment = await BookingApi.InitiatePaymentAsync(order.Id, CancellationToken);
         Assert.Equal(order.Id, payment.OrderId);
         order = await BookingApi.GetOrderAsync(order.Id, CancellationToken);
         Assert.Equal(OrderStatus.PaymentProcessing, order.Status);
@@ -74,10 +59,7 @@ public class OrderCheckoutTests(E2ETestWebApplicationFactory factory) : E2ETestB
                 OrderDto paidOrder = await BookingApi.GetOrderAsync(order.Id, timeoutToken);
                 Assert.Equal(OrderStatus.Paid, paidOrder.Status);
 
-                AvailabilityDto? availability = await BookingApi.GetAvailabilityAsync(
-                    @event.EventId,
-                    timeoutToken
-                );
+                AvailabilityDto? availability = await BookingApi.GetAvailabilityAsync(@event.EventId, timeoutToken);
                 Assert.NotNull(availability);
                 Dictionary<long, SeatStatus> statuses = availability.DedicatedSeats.ToDictionary(
                     s => s.SeatId,
@@ -108,16 +90,10 @@ public class OrderCheckoutTests(E2ETestWebApplicationFactory factory) : E2ETestB
         long ticketTypeId = @event.TicketTypeIds[0];
 
         return new OrderItemsRequestDto(
-            DedicatedSeats: seatIds
-                .Select(id => new DedicatedSeatRequestDto(id, ticketTypeId))
-                .ToArray(),
+            DedicatedSeats: seatIds.Select(id => new DedicatedSeatRequestDto(id, ticketTypeId)).ToArray(),
             GeneralAdmissions:
             [
-                new GeneralAdmissionRequestDto(
-                    @event.Venue.GeneralAdmissionSectionId,
-                    ticketTypeId,
-                    admissionQuantity
-                ),
+                new GeneralAdmissionRequestDto(@event.Venue.GeneralAdmissionSectionId, ticketTypeId, admissionQuantity),
             ]
         );
     }

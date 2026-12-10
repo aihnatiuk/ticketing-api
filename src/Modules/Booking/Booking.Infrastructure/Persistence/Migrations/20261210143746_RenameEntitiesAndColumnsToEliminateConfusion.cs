@@ -31,9 +31,7 @@ namespace Booking.Infrastructure.Persistence.Migrations
                 schema: "booking",
                 columns: table => new
                 {
-                    Id = table
-                        .Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Id = table.Column<long>(type: "bigint", nullable: false).Annotation("SqlServer:Identity", "1, 1"),
                     EventId = table.Column<long>(type: "bigint", nullable: false),
                     CatalogSectionId = table.Column<long>(type: "bigint", nullable: false),
                     TotalSeats = table.Column<int>(type: "int", nullable: false),
@@ -82,9 +80,7 @@ namespace Booking.Infrastructure.Persistence.Migrations
                 schema: "booking",
                 columns: table => new
                 {
-                    Id = table
-                        .Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Id = table.Column<long>(type: "bigint", nullable: false).Annotation("SqlServer:Identity", "1, 1"),
                     AvailableSeats = table.Column<int>(type: "int", nullable: false),
                     EventId = table.Column<long>(type: "bigint", nullable: false),
                     SectionId = table.Column<long>(type: "bigint", nullable: false),

@@ -23,8 +23,7 @@ internal sealed class OrderingService(
     )
     {
         IReadOnlyList<DedicatedSeatRequestDto> requestedSeats = request?.DedicatedSeats ?? [];
-        IReadOnlyList<GeneralAdmissionRequestDto> requestedAdmissions =
-            request?.GeneralAdmissions ?? [];
+        IReadOnlyList<GeneralAdmissionRequestDto> requestedAdmissions = request?.GeneralAdmissions ?? [];
 
         DedicatedSeat[] loadedDedicatedSeats = [];
         if (requestedSeats.Count > 0)
@@ -59,11 +58,7 @@ internal sealed class OrderingService(
             eventId,
             requestedSeats.Select(s => new SeatPriceRequest(s.SeatId, s.TicketTypeId)).ToArray(),
             requestedAdmissions
-                .Select(a => new GeneralAdmissionPriceRequest(
-                    a.SectionId,
-                    a.TicketTypeId,
-                    a.Quantity
-                ))
+                .Select(a => new GeneralAdmissionPriceRequest(a.SectionId, a.TicketTypeId, a.Quantity))
                 .ToArray(),
             cancellationToken
         );
@@ -73,11 +68,7 @@ internal sealed class OrderingService(
         }
 
         EventPricingResponse pricing = pricingResult.Value;
-        Result<List<OrderItem>> itemsResult = BuildOrderItems(
-            pricing,
-            requestedSeats,
-            requestedAdmissions
-        );
+        Result<List<OrderItem>> itemsResult = BuildOrderItems(pricing, requestedSeats, requestedAdmissions);
         if (itemsResult.IsFailure)
         {
             return itemsResult.Error;
@@ -185,23 +176,14 @@ internal sealed class OrderingService(
         return Result.Success();
     }
 
-    public async Task ReleaseAllReservationsAsync(
-        Order order,
-        CancellationToken cancellationToken = default
-    )
+    public async Task ReleaseAllReservationsAsync(Order order, CancellationToken cancellationToken = default)
     {
         long[] seatIds =
         [
-            .. order
-                .OrderItems.Where(i => i.Type == OrderItemType.DedicatedSeat)
-                .Select(i => i.CatalogRefId),
+            .. order.OrderItems.Where(i => i.Type == OrderItemType.DedicatedSeat).Select(i => i.CatalogRefId),
         ];
 
-        DedicatedSeat[] loaded = await seats.GetDedicatedSeatsAsync(
-            order.EventId,
-            seatIds,
-            cancellationToken
-        );
+        DedicatedSeat[] loaded = await seats.GetDedicatedSeatsAsync(order.EventId, seatIds, cancellationToken);
 
         foreach (DedicatedSeat seat in loaded)
         {
@@ -217,9 +199,7 @@ internal sealed class OrderingService(
 
         if (loaded.Length != seatIds.Length)
         {
-            throw new InvalidOperationException(
-                $"Order '{order.Id}' references dedicated seats that were not found."
-            );
+            throw new InvalidOperationException($"Order '{order.Id}' references dedicated seats that were not found.");
         }
 
         // Same per-section order as ReserveAsync, so concurrent updates cannot deadlock each other.
@@ -253,11 +233,7 @@ internal sealed class OrderingService(
     )
     {
         long[] seatIds = requested.Select(s => s.SeatId).Distinct().ToArray();
-        DedicatedSeat[] loaded = await seats.GetDedicatedSeatsAsync(
-            eventId,
-            seatIds,
-            cancellationToken
-        );
+        DedicatedSeat[] loaded = await seats.GetDedicatedSeatsAsync(eventId, seatIds, cancellationToken);
 
         long[] missingSeats = seatIds.Except(loaded.Select(s => s.CatalogSeatId)).ToArray();
         if (missingSeats.Length > 0)
@@ -294,9 +270,7 @@ internal sealed class OrderingService(
             cancellationToken
         );
 
-        long[] missing = quantityBySection
-            .Keys.Except(loaded.Select(s => s.CatalogSectionId))
-            .ToArray();
+        long[] missing = quantityBySection.Keys.Except(loaded.Select(s => s.CatalogSectionId)).ToArray();
         if (missing.Length > 0)
         {
             return OrderErrors.SectionsNotFound(missing);
@@ -324,11 +298,10 @@ internal sealed class OrderingService(
             p => (p.SeatId, p.TicketTypeId),
             p => p.Price
         );
-        Dictionary<(long, long), decimal> admissionPrices =
-            pricing.GeneralAdmissionPrices.ToDictionary(
-                p => (p.SectionId, p.TicketTypeId),
-                p => p.Price
-            );
+        Dictionary<(long, long), decimal> admissionPrices = pricing.GeneralAdmissionPrices.ToDictionary(
+            p => (p.SectionId, p.TicketTypeId),
+            p => p.Price
+        );
 
         List<OrderItem> items = [];
         List<object> unavailable = [];
@@ -346,24 +319,14 @@ internal sealed class OrderingService(
 
         foreach (GeneralAdmissionRequestDto admission in requestedAdmissions)
         {
-            if (
-                !admissionPrices.TryGetValue(
-                    (admission.SectionId, admission.TicketTypeId),
-                    out decimal price
-                )
-            )
+            if (!admissionPrices.TryGetValue((admission.SectionId, admission.TicketTypeId), out decimal price))
             {
                 unavailable.Add(new { admission.SectionId, admission.TicketTypeId });
                 continue;
             }
 
             items.Add(
-                OrderItem.CreateGeneralAdmission(
-                    admission.SectionId,
-                    admission.TicketTypeId,
-                    admission.Quantity,
-                    price
-                )
+                OrderItem.CreateGeneralAdmission(admission.SectionId, admission.TicketTypeId, admission.Quantity, price)
             );
         }
 

@@ -48,9 +48,7 @@ internal sealed class SeatRepository(BookingDbContext context) : ISeatRepository
     {
         int affected = await context
             .GeneralAdmissions.Where(s =>
-                s.EventId == eventId
-                && s.CatalogSectionId == sectionId
-                && s.AvailableSeats >= quantity
+                s.EventId == eventId && s.CatalogSectionId == sectionId && s.AvailableSeats >= quantity
             )
             .ExecuteUpdateAsync(
                 set => set.SetProperty(s => s.AvailableSeats, s => s.AvailableSeats - quantity),
@@ -69,9 +67,7 @@ internal sealed class SeatRepository(BookingDbContext context) : ISeatRepository
     {
         int affected = await context
             .GeneralAdmissions.Where(s =>
-                s.EventId == eventId
-                && s.CatalogSectionId == sectionId
-                && s.AvailableSeats + quantity <= s.TotalSeats
+                s.EventId == eventId && s.CatalogSectionId == sectionId && s.AvailableSeats + quantity <= s.TotalSeats
             )
             .ExecuteUpdateAsync(
                 set => set.SetProperty(s => s.AvailableSeats, s => s.AvailableSeats + quantity),

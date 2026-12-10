@@ -84,9 +84,7 @@ public sealed class Order : Entity<long>
     {
         if (Status != OrderStatus.Pending)
         {
-            throw new DomainInvariantException(
-                $"Items cannot be added to an order with status '{Status}'."
-            );
+            throw new DomainInvariantException($"Items cannot be added to an order with status '{Status}'.");
         }
 
         HashSet<long> seatIds = _orderItems
@@ -120,9 +118,7 @@ public sealed class Order : Entity<long>
     {
         if (Status != OrderStatus.Pending)
         {
-            throw new DomainInvariantException(
-                $"Items cannot be removed from an order with status '{Status}'."
-            );
+            throw new DomainInvariantException($"Items cannot be removed from an order with status '{Status}'.");
         }
 
         OrderItem? item = _orderItems.FirstOrDefault(i => i.Id == itemId);
@@ -145,9 +141,7 @@ public sealed class Order : Entity<long>
     {
         if (Status != OrderStatus.Pending)
         {
-            throw new DomainInvariantException(
-                $"Payment cannot be started for an order with status '{Status}'."
-            );
+            throw new DomainInvariantException($"Payment cannot be started for an order with status '{Status}'.");
         }
 
         PaymentId = paymentId;
@@ -163,9 +157,7 @@ public sealed class Order : Entity<long>
     {
         if (Status != OrderStatus.PaymentProcessing)
         {
-            throw new DomainInvariantException(
-                $"An order with status '{Status}' cannot be marked as paid."
-            );
+            throw new DomainInvariantException($"An order with status '{Status}' cannot be marked as paid.");
         }
 
         Status = OrderStatus.Paid;
@@ -183,9 +175,7 @@ public sealed class Order : Entity<long>
     {
         if (Status != OrderStatus.PaymentProcessing)
         {
-            throw new DomainInvariantException(
-                $"Payment cannot fail for an order with status '{Status}'."
-            );
+            throw new DomainInvariantException($"Payment cannot fail for an order with status '{Status}'.");
         }
 
         PaymentId = null;

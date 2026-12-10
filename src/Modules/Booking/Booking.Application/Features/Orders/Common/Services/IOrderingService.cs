@@ -46,11 +46,7 @@ public interface IOrderingService
     /// <exception cref="InvalidOperationException">
     /// A dedicated seat reservation is missing or inconsistent with the order item.
     /// </exception>
-    Task<Result> ReleaseReservationAsync(
-        Order order,
-        OrderItem item,
-        CancellationToken cancellationToken = default
-    );
+    Task<Result> ReleaseReservationAsync(Order order, OrderItem item, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Releases the reservations held by all items of an order that is being given up.

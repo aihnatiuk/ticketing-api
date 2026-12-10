@@ -7,12 +7,7 @@ namespace BuildingBlocks.Domain.Results;
 /// <param name="Description">Description of a failure.</param>
 /// <param name="Type">Category of an error.</param>
 /// <param name="Details">Optional data about the error.</param>
-public readonly record struct Error(
-    string Code,
-    string Description,
-    ErrorType Type,
-    object? Details = null
-)
+public readonly record struct Error(string Code, string Description, ErrorType Type, object? Details = null)
 {
     public static Error NotFound(string code, string description, object? details = null) =>
         new(code, description, ErrorType.NotFound, details);

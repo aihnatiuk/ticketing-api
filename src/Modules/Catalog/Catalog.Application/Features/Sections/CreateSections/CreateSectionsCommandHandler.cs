@@ -44,9 +44,7 @@ internal sealed class CreateSectionsCommandHandler(
         PricingZone[] foundZones = await pricingZones.GetByIdsAsync(zoneIds, cancellationToken);
         if (zoneIds.Length > foundZones.Length)
         {
-            return PricingZoneErrors.NotFound(
-                zoneIds.First(id => !foundZones.Any(z => z.Id == id))
-            );
+            return PricingZoneErrors.NotFound(zoneIds.First(id => !foundZones.Any(z => z.Id == id)));
         }
 
         PricingZone? invalidZone = foundZones.FirstOrDefault(z => z.VenueId != command.VenueId);
@@ -71,8 +69,6 @@ internal sealed class CreateSectionsCommandHandler(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Result<IReadOnlyList<long>>.Success([
-            .. createdSections.Select(section => section.Id),
-        ]);
+        return Result<IReadOnlyList<long>>.Success([.. createdSections.Select(section => section.Id)]);
     }
 }

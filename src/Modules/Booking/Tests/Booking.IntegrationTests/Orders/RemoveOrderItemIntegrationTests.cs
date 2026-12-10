@@ -6,8 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Booking.IntegrationTests.Orders;
 
 [Collection(nameof(BookingIntegrationTestsCollection))]
-public class RemoveOrderItemIntegrationTests(BookingWebApplicationFactory factory)
-    : BookingIntegrationTestBase(factory)
+public class RemoveOrderItemIntegrationTests(BookingWebApplicationFactory factory) : BookingIntegrationTestBase(factory)
 {
     [Fact]
     public async Task RemoveOrderItem_DedicatedSeat_RemovesOrderItemAndReleasesReservation()
@@ -36,28 +35,20 @@ public class RemoveOrderItemIntegrationTests(BookingWebApplicationFactory factor
 
         await response.AssertSuccessStatusCodeAsync(CancellationToken);
 
-        Order updatedOrder = await DbContext
-            .Orders.Include(o => o.OrderItems)
-            .SingleAsync(CancellationToken);
+        Order updatedOrder = await DbContext.Orders.Include(o => o.OrderItems).SingleAsync(CancellationToken);
         Assert.Equal(singleSeatPrice, updatedOrder.TotalPrice);
         Assert.NotEqual(order.Revision, updatedOrder.Revision);
         OrderItem keptOrderItem = Assert.Single(updatedOrder.OrderItems);
         Assert.NotEqual(removedOrderItem.Id, keptOrderItem.Id);
 
-        List<DedicatedSeat> allSeats = await DbContext.DedicatedSeats.ToListAsync(
-            CancellationToken
-        );
+        List<DedicatedSeat> allSeats = await DbContext.DedicatedSeats.ToListAsync(CancellationToken);
         Assert.Equal(seatIds.Length, allSeats.Count);
 
-        DedicatedSeat releasedSeat = allSeats.First(s =>
-            s.CatalogSeatId == removedOrderItem.CatalogRefId
-        );
+        DedicatedSeat releasedSeat = allSeats.First(s => s.CatalogSeatId == removedOrderItem.CatalogRefId);
         Assert.Equal(SeatStatus.Available, releasedSeat.Status);
         Assert.Null(releasedSeat.OrderId);
 
-        DedicatedSeat untouchedSeat = allSeats.First(s =>
-            s.CatalogSeatId == keptOrderItem.CatalogRefId
-        );
+        DedicatedSeat untouchedSeat = allSeats.First(s => s.CatalogSeatId == keptOrderItem.CatalogRefId);
         Assert.Equal(SeatStatus.Reserved, untouchedSeat.Status);
         Assert.Equal(order.Id, untouchedSeat.OrderId);
     }
@@ -117,28 +108,20 @@ public class RemoveOrderItemIntegrationTests(BookingWebApplicationFactory factor
 
         await response.AssertSuccessStatusCodeAsync(CancellationToken);
 
-        Order updatedOrder = await DbContext
-            .Orders.Include(o => o.OrderItems)
-            .SingleAsync(CancellationToken);
+        Order updatedOrder = await DbContext.Orders.Include(o => o.OrderItems).SingleAsync(CancellationToken);
         Assert.Equal(keptQuantity * ticketPrice, updatedOrder.TotalPrice);
         Assert.NotEqual(order.Revision, updatedOrder.Revision);
         OrderItem keptOrderItem = Assert.Single(updatedOrder.OrderItems);
         Assert.NotEqual(removedOrderItem.Id, keptOrderItem.Id);
         Assert.Equal(keptSectionId, keptOrderItem.CatalogRefId);
 
-        List<GeneralAdmission> allAdmissions = await DbContext.GeneralAdmissions.ToListAsync(
-            CancellationToken
-        );
+        List<GeneralAdmission> allAdmissions = await DbContext.GeneralAdmissions.ToListAsync(CancellationToken);
         Assert.Equal(2, allAdmissions.Count);
 
-        GeneralAdmission releasedAdmission = allAdmissions.Single(s =>
-            s.CatalogSectionId == removedSectionId
-        );
+        GeneralAdmission releasedAdmission = allAdmissions.Single(s => s.CatalogSectionId == removedSectionId);
         Assert.Equal(capacity, releasedAdmission.AvailableSeats);
 
-        GeneralAdmission untouchedAdmission = allAdmissions.Single(s =>
-            s.CatalogSectionId == keptSectionId
-        );
+        GeneralAdmission untouchedAdmission = allAdmissions.Single(s => s.CatalogSectionId == keptSectionId);
         Assert.Equal(capacity - keptQuantity, untouchedAdmission.AvailableSeats);
     }
 }

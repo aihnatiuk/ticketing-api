@@ -9,10 +9,7 @@ public static class TicketTypeErrors
         Error.NotFound("TicketTypes.NotFound", $"{nameof(TicketType)} with id {id} was not found.");
 
     public static Error LabelTaken(string label) =>
-        Error.Conflict(
-            "TicketTypes.LabelTaken",
-            $"{nameof(TicketType)} with label '{label}' already exists."
-        );
+        Error.Conflict("TicketTypes.LabelTaken", $"{nameof(TicketType)} with label '{label}' already exists.");
 
     public static readonly Error HasEventPrices = Error.Conflict(
         "TicketTypes.HasEventPrices",

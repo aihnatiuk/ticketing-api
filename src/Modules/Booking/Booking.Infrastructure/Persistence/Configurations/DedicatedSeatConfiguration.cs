@@ -19,10 +19,6 @@ internal sealed class DedicatedSeatConfiguration : IEntityTypeConfiguration<Dedi
 
         builder.HasIndex(s => new { s.EventId, s.CatalogSeatId }).IsUnique();
 
-        builder
-            .HasOne<Order>()
-            .WithMany()
-            .HasForeignKey(s => s.OrderId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Order>().WithMany().HasForeignKey(s => s.OrderId).OnDelete(DeleteBehavior.Restrict);
     }
 }

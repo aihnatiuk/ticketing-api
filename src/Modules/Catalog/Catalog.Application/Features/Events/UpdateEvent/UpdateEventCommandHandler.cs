@@ -7,15 +7,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Catalog.Application.Features.Events.UpdateEvent;
 
-internal sealed class UpdateEventCommandHandler(
-    IEventRepository events,
-    IUnitOfWork<CatalogModule> unitOfWork
-) : ICommandHandler<UpdateEventCommand>
+internal sealed class UpdateEventCommandHandler(IEventRepository events, IUnitOfWork<CatalogModule> unitOfWork)
+    : ICommandHandler<UpdateEventCommand>
 {
-    public async Task<Result> HandleAsync(
-        UpdateEventCommand command,
-        CancellationToken cancellationToken = default
-    )
+    public async Task<Result> HandleAsync(UpdateEventCommand command, CancellationToken cancellationToken = default)
     {
         Event? @event = await events.GetByIdAsync(command.Id, cancellationToken);
         if (@event is null)

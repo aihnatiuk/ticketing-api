@@ -5,14 +5,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Catalog.Infrastructure.Persistence.Repositories;
 
-internal sealed class SeatRepository(CatalogDbContext context)
-    : BaseRepository<Seat, long>(context),
-        ISeatRepository
+internal sealed class SeatRepository(CatalogDbContext context) : BaseRepository<Seat, long>(context), ISeatRepository
 {
-    public Task<Seat?> GetByIdWithRowAndSectionAsync(
-        long id,
-        CancellationToken cancellationToken = default
-    ) =>
+    public Task<Seat?> GetByIdWithRowAndSectionAsync(long id, CancellationToken cancellationToken = default) =>
         Entities
             .Include(s => s.Row)
                 .ThenInclude(r => r!.Section)
@@ -23,11 +18,7 @@ internal sealed class SeatRepository(CatalogDbContext context)
         string label,
         long? excludeSeatId = null,
         CancellationToken cancellationToken = default
-    ) =>
-        Entities.AnyAsync(
-            s => s.RowId == rowId && s.Label == label && s.Id != excludeSeatId,
-            cancellationToken
-        );
+    ) => Entities.AnyAsync(s => s.RowId == rowId && s.Label == label && s.Id != excludeSeatId, cancellationToken);
 
     public async Task<IReadOnlyList<string>> GetExistingLabelsAsync(
         long rowId,

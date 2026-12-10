@@ -18,8 +18,7 @@ internal static class RabbitMqNaming
     /// <summary>
     /// The queue a consuming module uses for one event type.
     /// </summary>
-    public static string Queue(string consumerModule, string eventName) =>
-        $"{consumerModule}.{eventName}";
+    public static string Queue(string consumerModule, string eventName) => $"{consumerModule}.{eventName}";
 
     /// <summary>
     /// The dead-letter queue a consuming module uses for one event type.

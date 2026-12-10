@@ -27,9 +27,7 @@ public class RowsController : ControllerBase
         command = command with { RowId = rowId };
         Result<IReadOnlyList<long>> result = await handler.HandleAsync(command, cancellationToken);
 
-        return result.IsSuccess
-            ? StatusCode(StatusCodes.Status201Created, result.Value)
-            : this.ToProblem(result.Error);
+        return result.IsSuccess ? StatusCode(StatusCodes.Status201Created, result.Value) : this.ToProblem(result.Error);
     }
 
     [HttpGet("{rowId:long}/seats")]

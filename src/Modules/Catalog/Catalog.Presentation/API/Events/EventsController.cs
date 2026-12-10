@@ -38,10 +38,7 @@ public class EventsController : ControllerBase
         CancellationToken cancellationToken
     )
     {
-        Result<EventDto> result = await handler.HandleAsync(
-            new GetEventByIdQuery(eventId),
-            cancellationToken
-        );
+        Result<EventDto> result = await handler.HandleAsync(new GetEventByIdQuery(eventId), cancellationToken);
 
         return result.IsSuccess ? result.Value : this.ToProblem(result.Error);
     }
@@ -73,10 +70,7 @@ public class EventsController : ControllerBase
         CancellationToken cancellationToken
     )
     {
-        Result result = await handler.HandleAsync(
-            new PublishEventCommand(eventId),
-            cancellationToken
-        );
+        Result result = await handler.HandleAsync(new PublishEventCommand(eventId), cancellationToken);
 
         return result.IsSuccess ? NoContent() : this.ToProblem(result.Error);
     }

@@ -12,19 +12,14 @@ public static class MessagingServiceCollectionExtensions
     /// <summary>
     /// Registers common RabbitMQ services that all modules share. Idempotent.
     /// </summary>
-    public static IServiceCollection AddRabbitMq(
-        this IServiceCollection services,
-        IConfiguration configuration
-    )
+    public static IServiceCollection AddRabbitMq(this IServiceCollection services, IConfiguration configuration)
     {
         if (services.Any(d => d.ServiceType == typeof(RabbitMqConnectionProvider)))
         {
             return services;
         }
 
-        services
-            .AddOptions<RabbitMqOptions>()
-            .Bind(configuration.GetSection(RabbitMqOptions.SectionName));
+        services.AddOptions<RabbitMqOptions>().Bind(configuration.GetSection(RabbitMqOptions.SectionName));
         services.TryAddSingleton<RabbitMqConnectionProvider>();
 
         return services;
