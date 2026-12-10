@@ -17,7 +17,7 @@ internal sealed class DedicatedSeatConfiguration : IEntityTypeConfiguration<Dedi
         // both expect Available, only one UPDATE ... WHERE Status = Available succeeds.
         builder.Property(s => s.Status).HasConversion<short>().IsConcurrencyToken().IsRequired();
 
-        builder.HasIndex(s => new { s.EventId, s.SeatId }).IsUnique();
+        builder.HasIndex(s => new { s.EventId, s.CatalogSeatId }).IsUnique();
 
         builder
             .HasOne<Order>()

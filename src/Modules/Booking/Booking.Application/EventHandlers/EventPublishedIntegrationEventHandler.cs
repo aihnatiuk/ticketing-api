@@ -25,7 +25,7 @@ internal sealed class EventPublishedIntegrationEventHandler(
                 s => s.EventId == integrationEvent.EventId,
                 cancellationToken
             )
-            || await db.GeneralSeats.AnyAsync(
+            || await db.GeneralAdmissions.AnyAsync(
                 s => s.EventId == integrationEvent.EventId,
                 cancellationToken
             );
@@ -34,11 +34,11 @@ internal sealed class EventPublishedIntegrationEventHandler(
             return;
         }
 
-        db.GeneralSeats.AddRange(
-            integrationEvent.GeneralAdmissionSections.Select(section => new GeneralSeat
+        db.GeneralAdmissions.AddRange(
+            integrationEvent.GeneralAdmissionSections.Select(section => new GeneralAdmission
             {
                 EventId = integrationEvent.EventId,
-                SectionId = section.SectionId,
+                CatalogSectionId = section.SectionId,
                 TotalSeats = section.Capacity,
                 AvailableSeats = section.Capacity,
             })
@@ -48,7 +48,7 @@ internal sealed class EventPublishedIntegrationEventHandler(
             integrationEvent.SeatIds.Select(seatId => new DedicatedSeat
             {
                 EventId = integrationEvent.EventId,
-                SeatId = seatId,
+                CatalogSeatId = seatId,
             })
         );
 

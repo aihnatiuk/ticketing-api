@@ -110,7 +110,7 @@ internal sealed class OrderingService(
         catch (DbUpdateConcurrencyException)
         {
             return OrderErrors.SeatsUnavailable(
-                orderDetails.LoadedDedicatedSeats.Select(s => s.SeatId).ToArray()
+                orderDetails.LoadedDedicatedSeats.Select(s => s.CatalogSeatId).ToArray()
             );
         }
 
@@ -208,7 +208,7 @@ internal sealed class OrderingService(
             if (seat.Status != SeatStatus.Reserved || seat.OrderId != order.Id)
             {
                 throw new InvalidOperationException(
-                    $"Dedicated seat '{seat.SeatId}' is not reserved by order '{order.Id}'."
+                    $"Dedicated seat '{seat.CatalogSeatId}' is not reserved by order '{order.Id}'."
                 );
             }
 
@@ -259,7 +259,7 @@ internal sealed class OrderingService(
             cancellationToken
         );
 
-        long[] missingSeats = seatIds.Except(loaded.Select(s => s.SeatId)).ToArray();
+        long[] missingSeats = seatIds.Except(loaded.Select(s => s.CatalogSeatId)).ToArray();
         if (missingSeats.Length > 0)
         {
             return OrderErrors.SeatsNotFound(missingSeats);
@@ -267,7 +267,7 @@ internal sealed class OrderingService(
 
         long[] unavailableSeats = loaded
             .Where(s => s.Status != SeatStatus.Available)
-            .Select(s => s.SeatId)
+            .Select(s => s.CatalogSeatId)
             .ToArray();
 
         if (unavailableSeats.Length > 0)
@@ -288,21 +288,23 @@ internal sealed class OrderingService(
             .GroupBy(a => a.SectionId)
             .ToDictionary(g => g.Key, g => g.Sum(a => a.Quantity));
 
-        GeneralSeat[] loaded = await seats.GetGeneralAdmissionSeatsAsync(
+        GeneralAdmission[] loaded = await seats.GetGeneralAdmissionsAsync(
             eventId,
             quantityBySection.Keys,
             cancellationToken
         );
 
-        long[] missing = quantityBySection.Keys.Except(loaded.Select(s => s.SectionId)).ToArray();
+        long[] missing = quantityBySection
+            .Keys.Except(loaded.Select(s => s.CatalogSectionId))
+            .ToArray();
         if (missing.Length > 0)
         {
             return OrderErrors.SectionsNotFound(missing);
         }
 
         long[] soldOutSections = loaded
-            .Where(s => s.AvailableSeats < quantityBySection[s.SectionId])
-            .Select(s => s.SectionId)
+            .Where(s => s.AvailableSeats < quantityBySection[s.CatalogSectionId])
+            .Select(s => s.CatalogSectionId)
             .ToArray();
         if (soldOutSections.Length > 0)
         {

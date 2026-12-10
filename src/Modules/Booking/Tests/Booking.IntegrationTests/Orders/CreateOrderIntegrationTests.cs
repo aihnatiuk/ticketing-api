@@ -50,7 +50,7 @@ public class CreateOrderIntegrationTests(BookingWebApplicationFactory factory)
             .ToListAsync(CancellationToken);
 
         Assert.All(
-            allEventSeats.Where(s => orderedSeatIds.Contains(s.SeatId)),
+            allEventSeats.Where(s => orderedSeatIds.Contains(s.CatalogSeatId)),
             seat =>
             {
                 Assert.Equal(SeatStatus.Reserved, seat.Status);
@@ -63,7 +63,7 @@ public class CreateOrderIntegrationTests(BookingWebApplicationFactory factory)
             s => s.Status == SeatStatus.Available
         );
         Assert.Null(availableSeat.OrderId);
-        Assert.Equal(notOrderedSeatId, availableSeat.SeatId);
+        Assert.Equal(notOrderedSeatId, availableSeat.CatalogSeatId);
     }
 
     [Fact]
@@ -97,9 +97,11 @@ public class CreateOrderIntegrationTests(BookingWebApplicationFactory factory)
         Order order = await DbContext.Orders.SingleAsync(CancellationToken);
         Assert.Equal(orderedQuantity * ticketPrice, order.TotalPrice);
 
-        GeneralSeat generalSeat = await DbContext.GeneralSeats.SingleAsync(CancellationToken);
-        Assert.Equal(capacity, generalSeat.TotalSeats);
-        Assert.Equal(capacity - orderedQuantity, generalSeat.AvailableSeats);
+        GeneralAdmission generalAdmission = await DbContext.GeneralAdmissions.SingleAsync(
+            CancellationToken
+        );
+        Assert.Equal(capacity, generalAdmission.TotalSeats);
+        Assert.Equal(capacity - orderedQuantity, generalAdmission.AvailableSeats);
     }
 
     [Fact]
@@ -161,7 +163,9 @@ public class CreateOrderIntegrationTests(BookingWebApplicationFactory factory)
         );
 
         Assert.Equal(1, await DbContext.Orders.CountAsync(CancellationToken));
-        GeneralSeat generalAdmission = await DbContext.GeneralSeats.SingleAsync(CancellationToken);
+        GeneralAdmission generalAdmission = await DbContext.GeneralAdmissions.SingleAsync(
+            CancellationToken
+        );
         Assert.Equal(0, generalAdmission.AvailableSeats);
     }
 

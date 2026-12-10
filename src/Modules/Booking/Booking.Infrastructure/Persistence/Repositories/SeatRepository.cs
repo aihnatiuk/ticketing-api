@@ -18,11 +18,11 @@ internal sealed class SeatRepository(BookingDbContext context) : ISeatRepository
         }
 
         return await context
-            .DedicatedSeats.Where(s => s.EventId == eventId && seatIds.Contains(s.SeatId))
+            .DedicatedSeats.Where(s => s.EventId == eventId && seatIds.Contains(s.CatalogSeatId))
             .ToArrayAsync(cancellationToken);
     }
 
-    public async Task<GeneralSeat[]> GetGeneralAdmissionSeatsAsync(
+    public async Task<GeneralAdmission[]> GetGeneralAdmissionsAsync(
         long eventId,
         IReadOnlyCollection<long> sectionIds,
         CancellationToken cancellationToken = default
@@ -34,8 +34,8 @@ internal sealed class SeatRepository(BookingDbContext context) : ISeatRepository
         }
 
         return await context
-            .GeneralSeats.AsNoTracking()
-            .Where(s => s.EventId == eventId && sectionIds.Contains(s.SectionId))
+            .GeneralAdmissions.AsNoTracking()
+            .Where(s => s.EventId == eventId && sectionIds.Contains(s.CatalogSectionId))
             .ToArrayAsync(cancellationToken);
     }
 
@@ -47,8 +47,10 @@ internal sealed class SeatRepository(BookingDbContext context) : ISeatRepository
     )
     {
         int affected = await context
-            .GeneralSeats.Where(s =>
-                s.EventId == eventId && s.SectionId == sectionId && s.AvailableSeats >= quantity
+            .GeneralAdmissions.Where(s =>
+                s.EventId == eventId
+                && s.CatalogSectionId == sectionId
+                && s.AvailableSeats >= quantity
             )
             .ExecuteUpdateAsync(
                 set => set.SetProperty(s => s.AvailableSeats, s => s.AvailableSeats - quantity),
@@ -66,9 +68,9 @@ internal sealed class SeatRepository(BookingDbContext context) : ISeatRepository
     )
     {
         int affected = await context
-            .GeneralSeats.Where(s =>
+            .GeneralAdmissions.Where(s =>
                 s.EventId == eventId
-                && s.SectionId == sectionId
+                && s.CatalogSectionId == sectionId
                 && s.AvailableSeats + quantity <= s.TotalSeats
             )
             .ExecuteUpdateAsync(

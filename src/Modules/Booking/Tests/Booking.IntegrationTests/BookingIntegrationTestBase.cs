@@ -39,7 +39,11 @@ public abstract class BookingIntegrationTestBase : IntegrationTestBase
     {
         DedicatedSeat[] seats =
         [
-            .. seatIds.Select(seatId => new DedicatedSeat { EventId = eventId, SeatId = seatId }),
+            .. seatIds.Select(seatId => new DedicatedSeat
+            {
+                EventId = eventId,
+                CatalogSeatId = seatId,
+            }),
         ];
 
         DbContext.DedicatedSeats.AddRange(seats);
@@ -56,7 +60,11 @@ public abstract class BookingIntegrationTestBase : IntegrationTestBase
     {
         DedicatedSeat[] seats =
         [
-            .. seatIds.Select(seatId => new DedicatedSeat { EventId = eventId, SeatId = seatId }),
+            .. seatIds.Select(seatId => new DedicatedSeat
+            {
+                EventId = eventId,
+                CatalogSeatId = seatId,
+            }),
         ];
 
         foreach (DedicatedSeat seat in seats)
@@ -70,25 +78,25 @@ public abstract class BookingIntegrationTestBase : IntegrationTestBase
         return seats;
     }
 
-    protected async Task<GeneralSeat> GivenAvailableGeneralAdmissionSeat(
+    protected async Task<GeneralAdmission> GivenAvailableGeneralAdmissionSeat(
         long eventId,
         long sectionId,
         int capacity,
         int? availableSeats = null
     )
     {
-        GeneralSeat generalSeat = new()
+        GeneralAdmission generalAdmission = new()
         {
             EventId = eventId,
-            SectionId = sectionId,
+            CatalogSectionId = sectionId,
             TotalSeats = capacity,
             AvailableSeats = availableSeats ?? capacity,
         };
 
-        DbContext.GeneralSeats.Add(generalSeat);
+        DbContext.GeneralAdmissions.Add(generalAdmission);
         await DbContext.SaveChangesAsync(CancellationToken);
 
-        return generalSeat;
+        return generalAdmission;
     }
 
     protected void GivenCatalogEventPricing(

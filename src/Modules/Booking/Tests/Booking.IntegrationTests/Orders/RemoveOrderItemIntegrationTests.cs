@@ -49,11 +49,15 @@ public class RemoveOrderItemIntegrationTests(BookingWebApplicationFactory factor
         );
         Assert.Equal(seatIds.Length, allSeats.Count);
 
-        DedicatedSeat releasedSeat = allSeats.First(s => s.SeatId == removedOrderItem.CatalogRefId);
+        DedicatedSeat releasedSeat = allSeats.First(s =>
+            s.CatalogSeatId == removedOrderItem.CatalogRefId
+        );
         Assert.Equal(SeatStatus.Available, releasedSeat.Status);
         Assert.Null(releasedSeat.OrderId);
 
-        DedicatedSeat untouchedSeat = allSeats.First(s => s.SeatId == keptOrderItem.CatalogRefId);
+        DedicatedSeat untouchedSeat = allSeats.First(s =>
+            s.CatalogSeatId == keptOrderItem.CatalogRefId
+        );
         Assert.Equal(SeatStatus.Reserved, untouchedSeat.Status);
         Assert.Equal(order.Id, untouchedSeat.OrderId);
     }
@@ -122,13 +126,19 @@ public class RemoveOrderItemIntegrationTests(BookingWebApplicationFactory factor
         Assert.NotEqual(removedOrderItem.Id, keptOrderItem.Id);
         Assert.Equal(keptSectionId, keptOrderItem.CatalogRefId);
 
-        List<GeneralSeat> allSections = await DbContext.GeneralSeats.ToListAsync(CancellationToken);
-        Assert.Equal(2, allSections.Count);
+        List<GeneralAdmission> allAdmissions = await DbContext.GeneralAdmissions.ToListAsync(
+            CancellationToken
+        );
+        Assert.Equal(2, allAdmissions.Count);
 
-        GeneralSeat releasedSection = allSections.Single(s => s.SectionId == removedSectionId);
-        Assert.Equal(capacity, releasedSection.AvailableSeats);
+        GeneralAdmission releasedAdmission = allAdmissions.Single(s =>
+            s.CatalogSectionId == removedSectionId
+        );
+        Assert.Equal(capacity, releasedAdmission.AvailableSeats);
 
-        GeneralSeat untouchedSection = allSections.Single(s => s.SectionId == keptSectionId);
-        Assert.Equal(capacity - keptQuantity, untouchedSection.AvailableSeats);
+        GeneralAdmission untouchedAdmission = allAdmissions.Single(s =>
+            s.CatalogSectionId == keptSectionId
+        );
+        Assert.Equal(capacity - keptQuantity, untouchedAdmission.AvailableSeats);
     }
 }

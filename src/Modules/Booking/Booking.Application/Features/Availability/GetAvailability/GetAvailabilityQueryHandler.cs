@@ -16,16 +16,16 @@ internal sealed class GetAvailabilityQueryHandler(IBookingDbContext db)
         List<DedicatedSeatAvailabilityDto> dedicatedSeats = await db
             .DedicatedSeats.AsNoTracking()
             .Where(s => s.EventId == query.EventId)
-            .OrderBy(s => s.SeatId)
-            .Select(s => new DedicatedSeatAvailabilityDto(s.SeatId, s.Status))
+            .OrderBy(s => s.CatalogSeatId)
+            .Select(s => new DedicatedSeatAvailabilityDto(s.CatalogSeatId, s.Status))
             .ToListAsync(cancellationToken);
 
         List<GeneralSeatAvailabilityDto> generalSeats = await db
-            .GeneralSeats.AsNoTracking()
+            .GeneralAdmissions.AsNoTracking()
             .Where(s => s.EventId == query.EventId)
-            .OrderBy(s => s.SectionId)
+            .OrderBy(s => s.CatalogSectionId)
             .Select(s => new GeneralSeatAvailabilityDto(
-                s.SectionId,
+                s.CatalogSectionId,
                 s.TotalSeats,
                 s.AvailableSeats
             ))
