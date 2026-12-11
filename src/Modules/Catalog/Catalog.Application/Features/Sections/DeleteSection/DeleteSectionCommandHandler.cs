@@ -12,10 +12,7 @@ internal sealed class DeleteSectionCommandHandler(
     IUnitOfWork<CatalogModule> unitOfWork
 ) : ICommandHandler<DeleteSectionCommand>
 {
-    public async Task<Result> HandleAsync(
-        DeleteSectionCommand command,
-        CancellationToken cancellationToken = default
-    )
+    public async Task<Result> HandleAsync(DeleteSectionCommand command, CancellationToken cancellationToken = default)
     {
         Section? section = await sections.GetByIdAsync(command.Id, cancellationToken);
         if (section is null)

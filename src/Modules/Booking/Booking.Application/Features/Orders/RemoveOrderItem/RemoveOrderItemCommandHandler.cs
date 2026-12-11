@@ -44,17 +44,11 @@ internal sealed class RemoveOrderItemCommandHandler(
             return OrderErrors.Expired(order.Id);
         }
 
-        await using ITransaction transaction = await unitOfWork.BeginTransactionAsync(
-            cancellationToken
-        );
+        await using ITransaction transaction = await unitOfWork.BeginTransactionAsync(cancellationToken);
 
         order.RemoveItem(item.Id);
 
-        Result releaseResult = await orderingService.ReleaseReservationAsync(
-            order,
-            item,
-            cancellationToken
-        );
+        Result releaseResult = await orderingService.ReleaseReservationAsync(order, item, cancellationToken);
         if (releaseResult.IsFailure)
         {
             return releaseResult.Error;

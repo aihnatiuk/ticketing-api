@@ -32,10 +32,7 @@ internal sealed class PaymentFailedIntegrationEventHandler(
             );
         }
 
-        if (
-            order.Status != OrderStatus.PaymentProcessing
-            || order.PaymentId != integrationEvent.PaymentId
-        )
+        if (order.Status != OrderStatus.PaymentProcessing || order.PaymentId != integrationEvent.PaymentId)
         {
             return;
         }

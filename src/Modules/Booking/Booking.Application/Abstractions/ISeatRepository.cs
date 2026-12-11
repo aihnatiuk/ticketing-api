@@ -20,7 +20,7 @@ public interface ISeatRepository
     /// <summary>
     /// Loads the general admission records of an event without tracking. Used only for fail-fast checks.
     /// </summary>
-    Task<GeneralSeat[]> GetGeneralAdmissionSeatsAsync(
+    Task<GeneralAdmission[]> GetGeneralAdmissionsAsync(
         long eventId,
         IReadOnlyCollection<long> sectionIds,
         CancellationToken cancellationToken = default

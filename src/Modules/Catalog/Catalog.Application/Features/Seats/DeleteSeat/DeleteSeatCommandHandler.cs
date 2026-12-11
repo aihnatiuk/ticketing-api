@@ -12,10 +12,7 @@ internal sealed class DeleteSeatCommandHandler(
     IUnitOfWork<CatalogModule> unitOfWork
 ) : ICommandHandler<DeleteSeatCommand>
 {
-    public async Task<Result> HandleAsync(
-        DeleteSeatCommand command,
-        CancellationToken cancellationToken = default
-    )
+    public async Task<Result> HandleAsync(DeleteSeatCommand command, CancellationToken cancellationToken = default)
     {
         Seat? seat = await seats.GetByIdWithRowAndSectionAsync(command.Id, cancellationToken);
         if (seat is null)

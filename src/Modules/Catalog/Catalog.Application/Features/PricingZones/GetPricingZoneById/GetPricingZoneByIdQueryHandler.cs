@@ -17,10 +17,7 @@ internal sealed class GetPricingZoneByIdQueryHandler(ICatalogDbContext db)
     {
         PricingZone? zone = await db
             .PricingZones.AsNoTracking()
-            .FirstOrDefaultAsync(
-                z => z.Id == query.Id && z.VenueId == query.VenueId,
-                cancellationToken
-            );
+            .FirstOrDefaultAsync(z => z.Id == query.Id && z.VenueId == query.VenueId, cancellationToken);
 
         if (zone is null)
         {

@@ -18,19 +18,14 @@ public static class DependencyInjection
     /// <summary>
     /// Registers every command/query handler found in the assembly as scoped.
     /// </summary>
-    public static IServiceCollection AddHandlersFromAssembly(
-        this IServiceCollection services,
-        Assembly assembly
-    )
+    public static IServiceCollection AddHandlersFromAssembly(this IServiceCollection services, Assembly assembly)
     {
         var handlers = assembly
             .GetTypes()
             .Where(t => t is { IsClass: true, IsAbstract: false })
             .SelectMany(t =>
                 t.GetInterfaces()
-                    .Where(i =>
-                        i.IsGenericType && HandlerInterfaces.Contains(i.GetGenericTypeDefinition())
-                    )
+                    .Where(i => i.IsGenericType && HandlerInterfaces.Contains(i.GetGenericTypeDefinition()))
                     .Select(i => (Service: i, Implementation: t))
             );
 
@@ -47,9 +42,7 @@ public static class DependencyInjection
     /// keyed by <typeparamref name="TModule"/>, so several modules can react to the same event.
     /// </summary>
     /// <typeparam name="TModule">The module type. Must live in the assembly that contains the handlers.</typeparam>
-    public static IServiceCollection AddIntegrationEventHandlers<TModule>(
-        this IServiceCollection services
-    )
+    public static IServiceCollection AddIntegrationEventHandlers<TModule>(this IServiceCollection services)
         where TModule : IModule
     {
         Type moduleType = typeof(TModule);
@@ -59,10 +52,7 @@ public static class DependencyInjection
             .Where(t => t is { IsClass: true, IsAbstract: false })
             .SelectMany(t =>
                 t.GetInterfaces()
-                    .Where(i =>
-                        i.IsGenericType
-                        && i.GetGenericTypeDefinition() == typeof(IIntegrationEventHandler<>)
-                    )
+                    .Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IIntegrationEventHandler<>))
                     .Select(i => (Service: i, Implementation: t))
             );
 

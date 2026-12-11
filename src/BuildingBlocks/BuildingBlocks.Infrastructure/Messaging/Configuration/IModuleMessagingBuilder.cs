@@ -38,13 +38,9 @@ internal sealed class ModuleMessagingBuilder<TModule, TContext>(IServiceCollecti
 {
     public IModuleMessagingBuilder<TModule, TContext> UseOutbox()
     {
-        services.AddScoped<IOutbox<TModule>>(sp => new DbContextOutbox<TModule>(
-            sp.GetRequiredService<TContext>()
-        ));
+        services.AddScoped<IOutbox<TModule>>(sp => new DbContextOutbox<TModule>(sp.GetRequiredService<TContext>()));
         services.AddSingleton<RabbitMqPublisher<TModule>>();
-        services.AddSingleton<IMessagePublisher<TModule>>(sp =>
-            sp.GetRequiredService<RabbitMqPublisher<TModule>>()
-        );
+        services.AddSingleton<IMessagePublisher<TModule>>(sp => sp.GetRequiredService<RabbitMqPublisher<TModule>>());
         services.AddHostedService<OutboxProcessor<TModule, TContext>>();
 
         return this;
@@ -54,9 +50,7 @@ internal sealed class ModuleMessagingBuilder<TModule, TContext>(IServiceCollecti
         where TEvent : class
     {
         services.AddSingleton(
-            IntegrationEventSubscription<TModule>.Create<TEvent, TContext>(
-                consumerModuleName: TModule.ModuleName
-            )
+            IntegrationEventSubscription<TModule>.Create<TEvent, TContext>(consumerModuleName: TModule.ModuleName)
         );
         services.AddHostedService<RabbitMqConsumerHostedService<TModule>>();
 

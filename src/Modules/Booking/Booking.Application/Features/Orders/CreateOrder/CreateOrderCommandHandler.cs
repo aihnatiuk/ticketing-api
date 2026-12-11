@@ -39,18 +39,12 @@ internal sealed class CreateOrderCommandHandler(
             now: timeProvider.GetUtcNow()
         );
 
-        await using ITransaction transaction = await unitOfWork.BeginTransactionAsync(
-            cancellationToken
-        );
+        await using ITransaction transaction = await unitOfWork.BeginTransactionAsync(cancellationToken);
 
         orders.Add(order);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        Result reserveResult = await orderingService.ReserveAsync(
-            order.Id,
-            orderDetails,
-            cancellationToken
-        );
+        Result reserveResult = await orderingService.ReserveAsync(order.Id, orderDetails, cancellationToken);
         if (reserveResult.IsFailure)
         {
             return reserveResult.Error;

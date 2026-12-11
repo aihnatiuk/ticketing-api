@@ -25,9 +25,7 @@ internal sealed record IntegrationEventSubscription<TModule>(
 )
     where TModule : IModule
 {
-    public static IntegrationEventSubscription<TModule> Create<TEvent, TContext>(
-        string consumerModuleName
-    )
+    public static IntegrationEventSubscription<TModule> Create<TEvent, TContext>(string consumerModuleName)
         where TEvent : class
         where TContext : DbContext
     {
@@ -40,20 +38,11 @@ internal sealed record IntegrationEventSubscription<TModule>(
             RoutingKey: typeof(TEvent).FullName!,
             Validate: services => EnsureConfigured<TEvent, TContext>(services, queueName),
             ProcessAsync: (services, messageId, body, cancellationToken) =>
-                ProcessMessageAsync<TEvent, TContext>(
-                    services,
-                    queueName,
-                    messageId,
-                    body,
-                    cancellationToken
-                )
+                ProcessMessageAsync<TEvent, TContext>(services, queueName, messageId, body, cancellationToken)
         );
     }
 
-    private static void EnsureConfigured<TEvent, TContext>(
-        IServiceProvider services,
-        string queueName
-    )
+    private static void EnsureConfigured<TEvent, TContext>(IServiceProvider services, string queueName)
         where TEvent : class
         where TContext : DbContext
     {
@@ -98,19 +87,16 @@ internal sealed record IntegrationEventSubscription<TModule>(
         TEvent? integrationEvent = JsonSerializer.Deserialize<TEvent>(body.Span);
         if (integrationEvent is null)
         {
-            throw new JsonException(
-                $"Message {messageId} deserialized to null for {typeof(TEvent).Name}."
-            );
+            throw new JsonException($"Message {messageId} deserialized to null for {typeof(TEvent).Name}.");
         }
 
         // One transaction for all handlers and the inbox row.
-        await using IDbContextTransaction transaction =
-            await context.Database.BeginTransactionAsync(cancellationToken);
+        await using IDbContextTransaction transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
         foreach (
-            IIntegrationEventHandler<TEvent> handler in services.GetKeyedServices<
-                IIntegrationEventHandler<TEvent>
-            >(typeof(TModule))
+            IIntegrationEventHandler<TEvent> handler in services.GetKeyedServices<IIntegrationEventHandler<TEvent>>(
+                typeof(TModule)
+            )
         )
         {
             await handler.HandleAsync(integrationEvent, cancellationToken);

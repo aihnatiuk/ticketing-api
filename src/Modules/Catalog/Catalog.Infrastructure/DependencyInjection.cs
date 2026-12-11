@@ -19,18 +19,12 @@ public static class DependencyInjection
     )
     {
         services.AddPersistence(configuration);
-        services.AddMessaging<CatalogModule, CatalogDbContext>(
-            configuration,
-            messaging => messaging.UseOutbox()
-        );
+        services.AddMessaging<CatalogModule, CatalogDbContext>(configuration, messaging => messaging.UseOutbox());
 
         return services;
     }
 
-    private static IServiceCollection AddPersistence(
-        this IServiceCollection services,
-        IConfiguration configuration
-    )
+    private static IServiceCollection AddPersistence(this IServiceCollection services, IConfiguration configuration)
     {
         string? connectionString = configuration.GetConnectionString("Database");
         if (connectionString is null)
@@ -41,11 +35,7 @@ public static class DependencyInjection
         services.AddDbContext<CatalogDbContext>(options =>
             options.UseSqlServer(
                 connectionString,
-                sql =>
-                    sql.MigrationsHistoryTable(
-                        TableNames.MigrationsHistoryTable,
-                        CatalogDbContext.Schema
-                    )
+                sql => sql.MigrationsHistoryTable(TableNames.MigrationsHistoryTable, CatalogDbContext.Schema)
             )
         );
         services.AddScoped<ICatalogDbContext>(sp => sp.GetRequiredService<CatalogDbContext>());

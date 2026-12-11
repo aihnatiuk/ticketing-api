@@ -9,8 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Catalog.Application.Features.Rows.GetRows;
 
-internal sealed class GetRowsQueryHandler(ICatalogDbContext db)
-    : IQueryHandler<GetRowsQuery, PagedResult<RowDto>>
+internal sealed class GetRowsQueryHandler(ICatalogDbContext db) : IQueryHandler<GetRowsQuery, PagedResult<RowDto>>
 {
     public async Task<Result<PagedResult<RowDto>>> HandleAsync(
         GetRowsQuery query,

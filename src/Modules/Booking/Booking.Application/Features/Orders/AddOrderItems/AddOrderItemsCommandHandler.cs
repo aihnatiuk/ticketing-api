@@ -60,9 +60,7 @@ internal sealed class AddOrderItemsCommandHandler(
             );
         }
 
-        await using ITransaction transaction = await unitOfWork.BeginTransactionAsync(
-            cancellationToken
-        );
+        await using ITransaction transaction = await unitOfWork.BeginTransactionAsync(cancellationToken);
 
         order.AddItems(orderDetails.OrderItems);
 
@@ -76,11 +74,7 @@ internal sealed class AddOrderItemsCommandHandler(
             return OrderErrors.ConcurrentModification(order.Id);
         }
 
-        Result reserveResult = await orderingService.ReserveAsync(
-            order.Id,
-            orderDetails,
-            cancellationToken
-        );
+        Result reserveResult = await orderingService.ReserveAsync(order.Id, orderDetails, cancellationToken);
         if (reserveResult.IsFailure)
         {
             return reserveResult.Error;

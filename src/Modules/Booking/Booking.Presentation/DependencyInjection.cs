@@ -7,10 +7,7 @@ namespace Booking.Presentation;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddBookingModule(
-        this IServiceCollection services,
-        IConfiguration configuration
-    )
+    public static IServiceCollection AddBookingModule(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddBookingApplication();
         services.AddBookingInfrastructure(configuration);

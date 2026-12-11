@@ -5,10 +5,7 @@ namespace Catalog.Application.Abstractions;
 
 public interface ISeatRepository : IRepository<Seat, long>
 {
-    Task<Seat?> GetByIdWithRowAndSectionAsync(
-        long id,
-        CancellationToken cancellationToken = default
-    );
+    Task<Seat?> GetByIdWithRowAndSectionAsync(long id, CancellationToken cancellationToken = default);
 
     Task<bool> LabelExistsAsync(
         long rowId,

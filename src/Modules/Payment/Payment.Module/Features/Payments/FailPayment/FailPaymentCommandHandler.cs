@@ -15,15 +15,9 @@ internal sealed class FailPaymentCommandHandler(
     IUnitOfWork<PaymentModule> unitOfWork
 ) : ICommandHandler<FailPaymentCommand>
 {
-    public async Task<Result> HandleAsync(
-        FailPaymentCommand command,
-        CancellationToken cancellationToken = default
-    )
+    public async Task<Result> HandleAsync(FailPaymentCommand command, CancellationToken cancellationToken = default)
     {
-        PaymentTransaction? payment = await payments.GetByIdAsync(
-            command.PaymentId,
-            cancellationToken
-        );
+        PaymentTransaction? payment = await payments.GetByIdAsync(command.PaymentId, cancellationToken);
         if (payment is null)
         {
             return PaymentErrors.NotFound(command.PaymentId);
@@ -40,8 +34,7 @@ internal sealed class FailPaymentCommandHandler(
         }
 
         // The current payment is not saved as failed yet, so it is added to the count explicitly.
-        int failedAttempts =
-            await payments.CountFailedForOrderAsync(payment.OrderId, cancellationToken) + 1;
+        int failedAttempts = await payments.CountFailedForOrderAsync(payment.OrderId, cancellationToken) + 1;
 
         payment.Fail();
         outbox.Add(new PaymentFailedIntegrationEvent(payment.Id, payment.OrderId, failedAttempts));

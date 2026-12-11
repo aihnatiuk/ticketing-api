@@ -26,10 +26,7 @@ internal sealed class DeleteEventPriceCommandHandler(
         Event? @event = await events.GetByIdAsync(eventPrice.EventId, cancellationToken);
         if (@event?.Status == EventStatus.Completed)
         {
-            return EventPriceErrors.CannotDeleteFromCompletedEvent(
-                eventPrice.Id,
-                eventPrice.EventId
-            );
+            return EventPriceErrors.CannotDeleteFromCompletedEvent(eventPrice.Id, eventPrice.EventId);
         }
 
         eventPrices.Remove(eventPrice);

@@ -14,19 +14,11 @@ internal sealed class PricingZoneRepository(CatalogDbContext context)
         string label,
         long? excludeZoneId = null,
         CancellationToken cancellationToken = default
-    ) =>
-        Entities.AnyAsync(
-            z => z.VenueId == venueId && z.Label == label && z.Id != excludeZoneId,
-            cancellationToken
-        );
+    ) => Entities.AnyAsync(z => z.VenueId == venueId && z.Label == label && z.Id != excludeZoneId, cancellationToken);
 
-    public Task<bool> HasSectionsAsync(
-        long zoneId,
-        CancellationToken cancellationToken = default
-    ) => context.Sections.AnyAsync(s => s.PricingZoneId == zoneId, cancellationToken);
+    public Task<bool> HasSectionsAsync(long zoneId, CancellationToken cancellationToken = default) =>
+        context.Sections.AnyAsync(s => s.PricingZoneId == zoneId, cancellationToken);
 
-    public Task<bool> HasEventPricesAsync(
-        long zoneId,
-        CancellationToken cancellationToken = default
-    ) => context.EventPrices.AnyAsync(p => p.PricingZoneId == zoneId, cancellationToken);
+    public Task<bool> HasEventPricesAsync(long zoneId, CancellationToken cancellationToken = default) =>
+        context.EventPrices.AnyAsync(p => p.PricingZoneId == zoneId, cancellationToken);
 }

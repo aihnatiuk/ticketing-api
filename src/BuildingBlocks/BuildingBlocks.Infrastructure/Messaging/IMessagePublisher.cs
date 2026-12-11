@@ -9,10 +9,5 @@ namespace BuildingBlocks.Infrastructure.Messaging;
 internal interface IMessagePublisher<TModule>
     where TModule : IModule
 {
-    Task PublishAsync(
-        Guid messageId,
-        string routingKey,
-        string payload,
-        CancellationToken cancellationToken = default
-    );
+    Task PublishAsync(Guid messageId, string routingKey, string payload, CancellationToken cancellationToken = default);
 }

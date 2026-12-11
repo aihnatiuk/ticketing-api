@@ -11,7 +11,7 @@ public sealed class DedicatedSeat : Entity<long>
     /// <summary>
     /// Points to the Catalog seat.
     /// </summary>
-    public long SeatId { get; init; } // TODO: Rename this to "CatalogSeatId" to eliminate confusion.
+    public long CatalogSeatId { get; init; }
 
     public SeatStatus Status { get; private set; } = SeatStatus.Available;
 
@@ -37,7 +37,7 @@ public sealed class DedicatedSeat : Entity<long>
     {
         if (Status != SeatStatus.Reserved)
         {
-            throw new DomainInvariantException($"Seat '{SeatId}' is {Status} and cannot be sold.");
+            throw new DomainInvariantException($"Seat '{CatalogSeatId}' is {Status} and cannot be sold.");
         }
 
         Status = SeatStatus.Sold;

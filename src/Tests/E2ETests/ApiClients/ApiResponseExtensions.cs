@@ -28,9 +28,7 @@ public static class ApiResponseExtensions
         CancellationToken cancellationToken
     )
     {
-        TResponse? response = await responseMessage.Content.ReadFromJsonAsync<TResponse>(
-            cancellationToken
-        );
+        TResponse? response = await responseMessage.Content.ReadFromJsonAsync<TResponse>(cancellationToken);
 
         if (response is null)
         {

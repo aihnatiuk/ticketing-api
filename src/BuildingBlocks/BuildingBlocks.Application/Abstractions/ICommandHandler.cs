@@ -11,8 +11,5 @@ public interface ICommandHandler<in TCommand>
 public interface ICommandHandler<in TCommand, TResponse>
     where TCommand : ICommand<TResponse>
 {
-    Task<Result<TResponse>> HandleAsync(
-        TCommand command,
-        CancellationToken cancellationToken = default
-    );
+    Task<Result<TResponse>> HandleAsync(TCommand command, CancellationToken cancellationToken = default);
 }

@@ -16,8 +16,5 @@ public interface ITicketTypeRepository : IRepository<TicketType, long>
         CancellationToken cancellationToken = default
     );
 
-    Task<bool> HasEventPricesAsync(
-        long ticketTypeId,
-        CancellationToken cancellationToken = default
-    );
+    Task<bool> HasEventPricesAsync(long ticketTypeId, CancellationToken cancellationToken = default);
 }

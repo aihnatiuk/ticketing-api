@@ -7,17 +7,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Catalog.Application.Features.Events.GetEventById;
 
-internal sealed class GetEventByIdQueryHandler(ICatalogDbContext db)
-    : IQueryHandler<GetEventByIdQuery, EventDto>
+internal sealed class GetEventByIdQueryHandler(ICatalogDbContext db) : IQueryHandler<GetEventByIdQuery, EventDto>
 {
     public async Task<Result<EventDto>> HandleAsync(
         GetEventByIdQuery query,
         CancellationToken cancellationToken = default
     )
     {
-        Event? entity = await db
-            .Events.AsNoTracking()
-            .FirstOrDefaultAsync(e => e.Id == query.Id, cancellationToken);
+        Event? entity = await db.Events.AsNoTracking().FirstOrDefaultAsync(e => e.Id == query.Id, cancellationToken);
 
         if (entity is null)
         {

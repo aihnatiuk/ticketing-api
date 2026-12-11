@@ -13,7 +13,7 @@ internal sealed class BookingDbContext(DbContextOptions<BookingDbContext> option
 
     public DbSet<DedicatedSeat> DedicatedSeats => Set<DedicatedSeat>();
 
-    public DbSet<GeneralSeat> GeneralSeats => Set<GeneralSeat>();
+    public DbSet<GeneralAdmission> GeneralAdmissions => Set<GeneralAdmission>();
 
     public DbSet<Order> Orders => Set<Order>();
 

@@ -33,10 +33,7 @@ public static class DependencyInjection
         return services;
     }
 
-    private static IServiceCollection AddPersistence(
-        this IServiceCollection services,
-        IConfiguration configuration
-    )
+    private static IServiceCollection AddPersistence(this IServiceCollection services, IConfiguration configuration)
     {
         string? connectionString = configuration.GetConnectionString("Database");
         if (connectionString is null)
@@ -47,11 +44,7 @@ public static class DependencyInjection
         services.AddDbContext<BookingDbContext>(options =>
             options.UseSqlServer(
                 connectionString,
-                sql =>
-                    sql.MigrationsHistoryTable(
-                        TableNames.MigrationsHistoryTable,
-                        BookingDbContext.Schema
-                    )
+                sql => sql.MigrationsHistoryTable(TableNames.MigrationsHistoryTable, BookingDbContext.Schema)
             )
         );
         services.AddScoped<IBookingDbContext>(sp => sp.GetRequiredService<BookingDbContext>());

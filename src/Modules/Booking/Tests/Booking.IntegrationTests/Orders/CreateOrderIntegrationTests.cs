@@ -11,8 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Booking.IntegrationTests.Orders;
 
 [Collection(nameof(BookingIntegrationTestsCollection))]
-public class CreateOrderIntegrationTests(BookingWebApplicationFactory factory)
-    : BookingIntegrationTestBase(factory)
+public class CreateOrderIntegrationTests(BookingWebApplicationFactory factory) : BookingIntegrationTestBase(factory)
 {
     private const int DefaultConcurrentRequests = 2;
 
@@ -28,9 +27,7 @@ public class CreateOrderIntegrationTests(BookingWebApplicationFactory factory)
         await GivenAvailableDedicatedSeats(eventId, [.. orderedSeatIds, notOrderedSeatId]);
         GivenCatalogEventPricing(
             eventId,
-            seatPrices: orderedSeatIds
-                .Select(id => new SeatPriceResponse(id, ticketTypeId, seatPrice))
-                .ToArray()
+            seatPrices: orderedSeatIds.Select(id => new SeatPriceResponse(id, ticketTypeId, seatPrice)).ToArray()
         );
 
         CreateOrderCommand command = BuildCommand(
@@ -50,7 +47,7 @@ public class CreateOrderIntegrationTests(BookingWebApplicationFactory factory)
             .ToListAsync(CancellationToken);
 
         Assert.All(
-            allEventSeats.Where(s => orderedSeatIds.Contains(s.SeatId)),
+            allEventSeats.Where(s => orderedSeatIds.Contains(s.CatalogSeatId)),
             seat =>
             {
                 Assert.Equal(SeatStatus.Reserved, seat.Status);
@@ -58,12 +55,9 @@ public class CreateOrderIntegrationTests(BookingWebApplicationFactory factory)
             }
         );
 
-        DedicatedSeat availableSeat = Assert.Single(
-            allEventSeats,
-            s => s.Status == SeatStatus.Available
-        );
+        DedicatedSeat availableSeat = Assert.Single(allEventSeats, s => s.Status == SeatStatus.Available);
         Assert.Null(availableSeat.OrderId);
-        Assert.Equal(notOrderedSeatId, availableSeat.SeatId);
+        Assert.Equal(notOrderedSeatId, availableSeat.CatalogSeatId);
     }
 
     [Fact]
@@ -79,10 +73,7 @@ public class CreateOrderIntegrationTests(BookingWebApplicationFactory factory)
         await GivenAvailableGeneralAdmissionSeat(eventId, sectionId, capacity);
         GivenCatalogEventPricing(
             eventId,
-            admissionPrices:
-            [
-                new GeneralAdmissionPriceResponse(sectionId, ticketTypeId, ticketPrice),
-            ]
+            admissionPrices: [new GeneralAdmissionPriceResponse(sectionId, ticketTypeId, ticketPrice)]
         );
 
         CreateOrderCommand command = BuildCommand(
@@ -97,9 +88,9 @@ public class CreateOrderIntegrationTests(BookingWebApplicationFactory factory)
         Order order = await DbContext.Orders.SingleAsync(CancellationToken);
         Assert.Equal(orderedQuantity * ticketPrice, order.TotalPrice);
 
-        GeneralSeat generalSeat = await DbContext.GeneralSeats.SingleAsync(CancellationToken);
-        Assert.Equal(capacity, generalSeat.TotalSeats);
-        Assert.Equal(capacity - orderedQuantity, generalSeat.AvailableSeats);
+        GeneralAdmission generalAdmission = await DbContext.GeneralAdmissions.SingleAsync(CancellationToken);
+        Assert.Equal(capacity, generalAdmission.TotalSeats);
+        Assert.Equal(capacity - orderedQuantity, generalAdmission.AvailableSeats);
     }
 
     [Fact]
@@ -115,18 +106,12 @@ public class CreateOrderIntegrationTests(BookingWebApplicationFactory factory)
             seatPrices: [new SeatPriceResponse(seatId, ticketTypeId, 50m)]
         );
 
-        CreateOrderCommand command = BuildCommand(
-            eventId,
-            seats: [new DedicatedSeatRequestDto(seatId, ticketTypeId)]
-        );
+        CreateOrderCommand command = BuildCommand(eventId, seats: [new DedicatedSeatRequestDto(seatId, ticketTypeId)]);
 
         HttpResponseMessage[] responses = await SendConcurrentlyAsync(command);
 
         HttpResponseMessage succeeded = Assert.Single(responses, r => r.IsSuccessStatusCode);
-        Assert.All(
-            responses.Where(r => r != succeeded),
-            r => Assert.Equal(HttpStatusCode.Conflict, r.StatusCode)
-        );
+        Assert.All(responses.Where(r => r != succeeded), r => Assert.Equal(HttpStatusCode.Conflict, r.StatusCode));
 
         Order succeededOrder = await DbContext.Orders.SingleAsync(CancellationToken);
         DedicatedSeat reservedSeat = await DbContext.DedicatedSeats.SingleAsync(CancellationToken);
@@ -142,26 +127,17 @@ public class CreateOrderIntegrationTests(BookingWebApplicationFactory factory)
         long ticketTypeId = 1;
 
         await GivenAvailableGeneralAdmissionSeat(eventId, sectionId, capacity: 1);
-        GivenCatalogEventPricingForConcurrentRequests(
-            eventId,
-            admissionPrices: [new(sectionId, ticketTypeId, 50m)]
-        );
+        GivenCatalogEventPricingForConcurrentRequests(eventId, admissionPrices: [new(sectionId, ticketTypeId, 50m)]);
 
-        CreateOrderCommand command = BuildCommand(
-            eventId,
-            admissions: [new(sectionId, ticketTypeId, Quantity: 1)]
-        );
+        CreateOrderCommand command = BuildCommand(eventId, admissions: [new(sectionId, ticketTypeId, Quantity: 1)]);
 
         HttpResponseMessage[] responses = await SendConcurrentlyAsync(command);
 
         HttpResponseMessage succeeded = Assert.Single(responses, r => r.IsSuccessStatusCode);
-        Assert.All(
-            responses.Where(r => r != succeeded),
-            r => Assert.Equal(HttpStatusCode.Conflict, r.StatusCode)
-        );
+        Assert.All(responses.Where(r => r != succeeded), r => Assert.Equal(HttpStatusCode.Conflict, r.StatusCode));
 
         Assert.Equal(1, await DbContext.Orders.CountAsync(CancellationToken));
-        GeneralSeat generalAdmission = await DbContext.GeneralSeats.SingleAsync(CancellationToken);
+        GeneralAdmission generalAdmission = await DbContext.GeneralAdmissions.SingleAsync(CancellationToken);
         Assert.Equal(0, generalAdmission.AvailableSeats);
     }
 
@@ -175,9 +151,7 @@ public class CreateOrderIntegrationTests(BookingWebApplicationFactory factory)
         ApiClient.PostAsJsonAsync(TestUrls.Orders, command, CancellationToken);
 
     private Task<HttpResponseMessage[]> SendConcurrentlyAsync(CreateOrderCommand command) =>
-        Task.WhenAll(
-            Enumerable.Range(0, DefaultConcurrentRequests).Select(_ => SendAsync(command))
-        );
+        Task.WhenAll(Enumerable.Range(0, DefaultConcurrentRequests).Select(_ => SendAsync(command)));
 
     private void GivenCatalogEventPricingForConcurrentRequests(
         long eventId,
@@ -189,9 +163,7 @@ public class CreateOrderIntegrationTests(BookingWebApplicationFactory factory)
         // This code makes test deterministic by ensuring that all concurrent requests see
         // the same seats as Available and proceed with the reservation.
         int arrivedRequests = 0;
-        TaskCompletionSource allRequestsArrived = new(
-            TaskCreationOptions.RunContinuationsAsynchronously
-        );
+        TaskCompletionSource allRequestsArrived = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         GivenCatalogEventPricing(
             eventId,
@@ -204,10 +176,7 @@ public class CreateOrderIntegrationTests(BookingWebApplicationFactory factory)
                     allRequestsArrived.SetResult();
                 }
 
-                await allRequestsArrived.Task.WaitAsync(
-                    TimeSpan.FromSeconds(1000),
-                    CancellationToken
-                );
+                await allRequestsArrived.Task.WaitAsync(TimeSpan.FromSeconds(1000), CancellationToken);
             }
         );
     }

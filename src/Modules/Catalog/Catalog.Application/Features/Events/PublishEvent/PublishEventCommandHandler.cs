@@ -19,10 +19,7 @@ internal sealed class PublishEventCommandHandler(
     IUnitOfWork<CatalogModule> unitOfWork
 ) : ICommandHandler<PublishEventCommand>
 {
-    public async Task<Result> HandleAsync(
-        PublishEventCommand command,
-        CancellationToken cancellationToken = default
-    )
+    public async Task<Result> HandleAsync(PublishEventCommand command, CancellationToken cancellationToken = default)
     {
         Event? @event = await events.GetByIdAsync(command.EventId, cancellationToken);
         if (@event is null)
@@ -54,8 +51,10 @@ internal sealed class PublishEventCommandHandler(
             return EventErrors.PricesIncomplete(@event.Id, unpricedZoneIds);
         }
 
-        EventAvailabilitySnapshot availability =
-            await publishingReader.GetAvailabilitySnapshotAsync(@event.VenueId, cancellationToken);
+        EventAvailabilitySnapshot availability = await publishingReader.GetAvailabilitySnapshotAsync(
+            @event.VenueId,
+            cancellationToken
+        );
         if (availability.IsEmpty)
         {
             // A venue that passed layout validation has at least one section, and its layout is locked
@@ -71,10 +70,7 @@ internal sealed class PublishEventCommandHandler(
                 @event.Id,
                 availability.SeatIds,
                 availability
-                    .GeneralAdmissionSections.Select(s => new GeneralAdmissionSectionDto(
-                        s.SectionId,
-                        s.Capacity
-                    ))
+                    .GeneralAdmissionSections.Select(s => new GeneralAdmissionSectionDto(s.SectionId, s.Capacity))
                     .ToList()
             )
         );

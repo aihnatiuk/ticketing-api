@@ -15,11 +15,7 @@ internal sealed class SeatConfiguration : IEntityTypeConfiguration<Seat>
 
         builder.Property(s => s.Label).HasMaxLength(50).IsRequired();
 
-        builder
-            .HasOne(s => s.Row)
-            .WithMany(r => r.Seats)
-            .HasForeignKey(s => s.RowId)
-            .OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne(s => s.Row).WithMany(r => r.Seats).HasForeignKey(s => s.RowId).OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(s => new { s.RowId, s.Label }).IsUnique();
     }
