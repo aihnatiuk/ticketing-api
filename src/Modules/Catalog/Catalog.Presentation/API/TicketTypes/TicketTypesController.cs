@@ -4,6 +4,7 @@ using BuildingBlocks.Presentation.Extensions;
 using Catalog.Application.Features.TicketTypes.Common;
 using Catalog.Application.Features.TicketTypes.CreateTicketType;
 using Catalog.Application.Features.TicketTypes.GetTicketTypeById;
+using Catalog.Presentation.Caching;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,6 +15,7 @@ namespace Catalog.Presentation.API.TicketTypes;
 public class TicketTypesController : ControllerBase
 {
     [HttpGet("{ticketTypeId:long}")]
+    [ResponseCache(CacheProfileName = CacheProfiles.DefaultPublic)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<TicketTypeDto>> GetById(

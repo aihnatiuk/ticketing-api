@@ -1,5 +1,7 @@
 using Catalog.Application;
 using Catalog.Infrastructure;
+using Catalog.Presentation.Caching;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,7 +14,23 @@ public static class DependencyInjection
         services.AddCatalogApplication();
         services.AddCatalogInfrastructure(configuration);
 
-        services.AddControllers().AddApplicationPart(typeof(DependencyInjection).Assembly);
+        services
+            .AddControllers(options =>
+            {
+                options.CacheProfiles.Add(
+                    CacheProfiles.DefaultPublic,
+                    new CacheProfile { Duration = 30, Location = ResponseCacheLocation.Any }
+                );
+                options.CacheProfiles.Add(
+                    CacheProfiles.Never,
+                    new CacheProfile { Location = ResponseCacheLocation.None, NoStore = true }
+                );
+                options.CacheProfiles.Add(
+                    CacheProfiles.ShortLivedPublic,
+                    new CacheProfile { Duration = 5, Location = ResponseCacheLocation.Any }
+                );
+            })
+            .AddApplicationPart(typeof(DependencyInjection).Assembly);
 
         return services;
     }
