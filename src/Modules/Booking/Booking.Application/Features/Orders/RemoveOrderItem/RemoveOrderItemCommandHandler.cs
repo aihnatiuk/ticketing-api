@@ -1,4 +1,5 @@
 using Booking.Application.Abstractions;
+using Booking.Application.Caching;
 using Booking.Application.Features.Orders.Common;
 using Booking.Application.Features.Orders.Common.Services;
 using Booking.Domain.Entities;
@@ -13,6 +14,7 @@ internal sealed class RemoveOrderItemCommandHandler(
     IOrderRepository orders,
     IOrderingService orderingService,
     IUnitOfWork<BookingModule> unitOfWork,
+    IBookingCache cache,
     TimeProvider timeProvider
 ) : ICommandHandler<RemoveOrderItemCommand, OrderDto>
 {
@@ -64,6 +66,7 @@ internal sealed class RemoveOrderItemCommandHandler(
         }
 
         await transaction.CommitAsync(cancellationToken);
+        await cache.InvalidateAvailabilityCacheAsync(order.EventId, cancellationToken);
 
         return OrderDto.FromDomain(order);
     }

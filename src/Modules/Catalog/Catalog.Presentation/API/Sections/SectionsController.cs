@@ -5,6 +5,7 @@ using BuildingBlocks.Presentation.Extensions;
 using Catalog.Application.Features.Rows.Common;
 using Catalog.Application.Features.Rows.CreateRows;
 using Catalog.Application.Features.Rows.GetRows;
+using Catalog.Presentation.Caching;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -32,6 +33,7 @@ public class SectionsController : ControllerBase
     }
 
     [HttpGet("{sectionId:long}/rows")]
+    [ResponseCache(CacheProfileName = CacheProfiles.DefaultPublic)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PagedResult<RowDto>>> GetRows(

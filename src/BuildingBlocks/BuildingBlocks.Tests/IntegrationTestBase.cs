@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Text.Json;
 using BuildingBlocks.Infrastructure.Messaging.Outbox;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +17,10 @@ public abstract class IntegrationTestBase : IAsyncLifetime
     protected IntegrationTestBase(IntegrationTestWebApplicationFactory factory)
     {
         _factory = factory;
+
         ApiClient = factory.CreateClient();
+        ApiClient.DefaultRequestHeaders.CacheControl = new CacheControlHeaderValue { NoStore = true, NoCache = true };
+
         _testScope = factory.Services.CreateAsyncScope();
         Services = _testScope.ServiceProvider;
     }

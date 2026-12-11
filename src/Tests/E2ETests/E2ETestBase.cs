@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using E2ETests.ApiClients;
 using E2ETests.Utils;
 
@@ -15,6 +16,8 @@ public class E2ETestBase : IAsyncLifetime
         _factory = factory;
 
         _apiClient = _factory.CreateClient();
+        _apiClient.DefaultRequestHeaders.CacheControl = new CacheControlHeaderValue { NoStore = true, NoCache = true };
+
         CatalogApi = new CatalogApi(_apiClient);
         BookingApi = new BookingApi(_apiClient);
         PaymentApi = new PaymentApi(_apiClient);
