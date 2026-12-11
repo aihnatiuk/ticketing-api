@@ -1,4 +1,5 @@
 using Booking.Application.Abstractions;
+using Booking.Application.Caching;
 using Booking.Domain.Entities;
 using Booking.Domain.Enums;
 using BuildingBlocks.Application.Abstractions;
@@ -13,7 +14,8 @@ namespace Booking.Application.EventHandlers;
 internal sealed class PaymentSucceededIntegrationEventHandler(
     IOrderRepository orders,
     ISeatRepository seats,
-    IUnitOfWork<BookingModule> unitOfWork
+    IUnitOfWork<BookingModule> unitOfWork,
+    IBookingCache cache
 ) : IIntegrationEventHandler<PaymentSucceededIntegrationEvent>
 {
     public async Task HandleAsync(
@@ -56,5 +58,6 @@ internal sealed class PaymentSucceededIntegrationEventHandler(
         order.MarkPaid();
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        await cache.InvalidateAvailabilityCacheAsync(order.EventId, cancellationToken);
     }
 }

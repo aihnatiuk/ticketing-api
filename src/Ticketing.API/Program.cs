@@ -14,6 +14,7 @@ builder
     .AddPaymentModule(builder.Configuration);
 
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddHybridCache();
 builder.Services.AddOpenApi();
 
 WebApplication app = builder.Build();

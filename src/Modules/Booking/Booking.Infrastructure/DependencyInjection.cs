@@ -1,5 +1,7 @@
 using Booking.Application;
 using Booking.Application.Abstractions;
+using Booking.Application.Caching;
+using Booking.Infrastructure.Caching;
 using Booking.Infrastructure.Persistence;
 using Booking.Infrastructure.Persistence.Repositories;
 using BuildingBlocks.Application.Abstractions;
@@ -29,6 +31,8 @@ public static class DependencyInjection
                     .Subscribe<PaymentSucceededIntegrationEvent>()
                     .Subscribe<PaymentFailedIntegrationEvent>()
         );
+
+        services.AddScoped<IBookingCache, BookingCache>();
 
         return services;
     }

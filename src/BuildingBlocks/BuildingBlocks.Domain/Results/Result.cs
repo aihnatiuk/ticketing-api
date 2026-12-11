@@ -1,5 +1,8 @@
+using System.ComponentModel;
+
 namespace BuildingBlocks.Domain.Results;
 
+[ImmutableObject(true)]
 public readonly record struct Result
 {
     private Result(Error error)
@@ -20,6 +23,7 @@ public readonly record struct Result
     public static implicit operator Result(Error error) => Failure(error);
 }
 
+[ImmutableObject(true)]
 public readonly record struct Result<TValue>
 {
     private readonly TValue? _value;
