@@ -1,5 +1,6 @@
 using System.Reflection;
 using BuildingBlocks.Application.Abstractions;
+using BuildingBlocks.Application.Caching;
 using BuildingBlocks.Application.Messaging;
 using BuildingBlocks.Contracts;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,6 +32,31 @@ public static class DependencyInjection
 
         foreach (var (service, implementation) in handlers)
         {
+            if (service.GetGenericTypeDefinition() == typeof(IQueryHandler<,>))
+            {
+                Type[] genericArguments = service.GetGenericArguments();
+                Type queryType = genericArguments[0];
+                Type responseType = genericArguments[1];
+
+                if (typeof(ICachedQuery<>).MakeGenericType(responseType).IsAssignableFrom(queryType))
+                {
+                    Type decoratorType = typeof(CachedQueryHandlerDecorator<,>).MakeGenericType(
+                        queryType,
+                        responseType
+                    );
+
+                    ObjectFactory handlerFactory = ActivatorUtilities.CreateFactory(implementation, Type.EmptyTypes);
+                    ObjectFactory decoratorFactory = ActivatorUtilities.CreateFactory(decoratorType, [implementation]);
+
+                    services.AddScoped(
+                        service,
+                        (provider) => decoratorFactory(provider, [handlerFactory(provider, null)])
+                    );
+
+                    continue;
+                }
+            }
+
             services.AddScoped(service, implementation);
         }
 
