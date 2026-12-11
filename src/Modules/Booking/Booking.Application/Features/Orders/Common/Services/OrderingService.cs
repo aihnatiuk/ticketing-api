@@ -166,6 +166,11 @@ internal sealed class OrderingService(
             return Result.Success();
         }
 
+        if (item.Type != OrderItemType.GeneralAdmission)
+        {
+            throw new InvalidOperationException($"Unsupported order item type {item.Type}.");
+        }
+
         bool released = await seats.TryReleaseGeneralAdmissionAsync(
             order.EventId,
             item.CatalogRefId,

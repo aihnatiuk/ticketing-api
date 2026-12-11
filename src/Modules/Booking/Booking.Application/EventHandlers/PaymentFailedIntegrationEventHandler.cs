@@ -15,7 +15,8 @@ namespace Booking.Application.EventHandlers;
 internal sealed class PaymentFailedIntegrationEventHandler(
     IOrderRepository orders,
     IOrderingService orderingService,
-    IUnitOfWork<BookingModule> unitOfWork
+    IUnitOfWork<BookingModule> unitOfWork,
+    TimeProvider timeProvider
 ) : IIntegrationEventHandler<PaymentFailedIntegrationEvent>
 {
     public async Task HandleAsync(
@@ -39,7 +40,10 @@ internal sealed class PaymentFailedIntegrationEventHandler(
             return;
         }
 
-        bool attemptsExhausted = order.FailPayment(integrationEvent.FailedAttempts);
+        bool attemptsExhausted = order.FailPayment(
+            failedAttempts: integrationEvent.FailedAttempts,
+            now: timeProvider.GetUtcNow()
+        );
         if (attemptsExhausted)
         {
             await orderingService.ReleaseAllReservationsAsync(order, cancellationToken);

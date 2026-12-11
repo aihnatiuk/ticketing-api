@@ -10,7 +10,8 @@ namespace Booking.Application.Features.Orders.CreateOrder;
 internal sealed class CreateOrderCommandHandler(
     IOrderRepository orders,
     IOrderingService orderingService,
-    IUnitOfWork<BookingModule> unitOfWork
+    IUnitOfWork<BookingModule> unitOfWork,
+    TimeProvider timeProvider
 ) : ICommandHandler<CreateOrderCommand, OrderDto>
 {
     public async Task<Result<OrderDto>> HandleAsync(
@@ -32,9 +33,10 @@ internal sealed class CreateOrderCommandHandler(
 
         Order order = Order.Create(
             userId: Guid.Empty, // TODO: Get a real user Id when authentication is implemented
-            command.EventId,
-            orderDetails.Currency,
-            orderDetails.OrderItems
+            eventId: command.EventId,
+            currency: orderDetails.Currency,
+            items: orderDetails.OrderItems,
+            now: timeProvider.GetUtcNow()
         );
 
         await using ITransaction transaction = await unitOfWork.BeginTransactionAsync(

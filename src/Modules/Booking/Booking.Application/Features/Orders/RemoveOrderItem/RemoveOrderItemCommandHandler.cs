@@ -12,7 +12,8 @@ namespace Booking.Application.Features.Orders.RemoveOrderItem;
 internal sealed class RemoveOrderItemCommandHandler(
     IOrderRepository orders,
     IOrderingService orderingService,
-    IUnitOfWork<BookingModule> unitOfWork
+    IUnitOfWork<BookingModule> unitOfWork,
+    TimeProvider timeProvider
 ) : ICommandHandler<RemoveOrderItemCommand, OrderDto>
 {
     public async Task<Result<OrderDto>> HandleAsync(
@@ -38,7 +39,7 @@ internal sealed class RemoveOrderItemCommandHandler(
             return OrderErrors.NotPending(order.Id);
         }
 
-        if (order.IsExpired())
+        if (order.IsExpired(now: timeProvider.GetUtcNow()))
         {
             return OrderErrors.Expired(order.Id);
         }

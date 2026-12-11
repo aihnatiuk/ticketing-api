@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -7,14 +8,14 @@ namespace BuildingBlocks.Infrastructure.Persistence;
 
 internal sealed class MigrationService<TContext>(
     IServiceProvider serviceProvider,
-    IHostEnvironment hostEnvironment,
+    IConfiguration configuration,
     ILogger<MigrationService<TContext>> logger
 ) : IHostedService
     where TContext : DbContext
 {
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        if (!hostEnvironment.IsDevelopment())
+        if (!configuration.GetValue<bool>("Database:MigrateOnStartup"))
         {
             return;
         }

@@ -2,6 +2,7 @@ using BuildingBlocks.Domain;
 
 namespace Booking.Domain.Entities;
 
+// TODO: Rename this entity to "GeneralAdmission", rename "SectionId" to "CatalogSectionId" to eliminate confusion.
 public sealed class GeneralSeat : Entity<long>
 {
     public long EventId { get; init; }

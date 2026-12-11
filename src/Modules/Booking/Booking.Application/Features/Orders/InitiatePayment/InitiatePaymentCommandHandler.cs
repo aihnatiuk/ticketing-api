@@ -12,7 +12,8 @@ namespace Booking.Application.Features.Orders.InitiatePayment;
 internal sealed class InitiatePaymentCommandHandler(
     IOrderRepository orders,
     IPaymentModule paymentModule,
-    IUnitOfWork<BookingModule> unitOfWork
+    IUnitOfWork<BookingModule> unitOfWork,
+    TimeProvider timeProvider
 ) : ICommandHandler<InitiatePaymentCommand, PaymentInitiatedDto>
 {
     public async Task<Result<PaymentInitiatedDto>> HandleAsync(
@@ -37,7 +38,7 @@ internal sealed class InitiatePaymentCommandHandler(
             return OrderErrors.NotPayable(order.Id);
         }
 
-        if (order.IsExpired())
+        if (order.IsExpired(now: timeProvider.GetUtcNow()))
         {
             return OrderErrors.Expired(order.Id);
         }

@@ -41,7 +41,11 @@ public static class DependencyInjection
         services.AddDbContext<CatalogDbContext>(options =>
             options.UseSqlServer(
                 connectionString,
-                sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", CatalogDbContext.Schema)
+                sql =>
+                    sql.MigrationsHistoryTable(
+                        TableNames.MigrationsHistoryTable,
+                        CatalogDbContext.Schema
+                    )
             )
         );
         services.AddScoped<ICatalogDbContext>(sp => sp.GetRequiredService<CatalogDbContext>());

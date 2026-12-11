@@ -46,7 +46,11 @@ public static class DependencyInjection
         services.AddDbContext<PaymentDbContext>(options =>
             options.UseSqlServer(
                 connectionString,
-                sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", PaymentDbContext.Schema)
+                sql =>
+                    sql.MigrationsHistoryTable(
+                        TableNames.MigrationsHistoryTable,
+                        PaymentDbContext.Schema
+                    )
             )
         );
         services.AddScoped<IUnitOfWork<PaymentModule>>(sp => new UnitOfWork<PaymentModule>(
