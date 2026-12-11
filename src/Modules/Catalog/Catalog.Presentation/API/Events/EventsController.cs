@@ -8,6 +8,7 @@ using Catalog.Application.Features.Events.GetEventById;
 using Catalog.Application.Features.Events.GetEvents;
 using Catalog.Application.Features.Events.PublishEvent;
 using Catalog.Application.Features.Sections.GetSectionSeatMap;
+using Catalog.Presentation.Caching;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,6 +19,7 @@ namespace Catalog.Presentation.API.Events;
 public class EventsController : ControllerBase
 {
     [HttpGet]
+    [ResponseCache(CacheProfileName = CacheProfiles.DefaultPublic)]
     public async Task<ActionResult<PagedResult<EventDto>>> Get(
         [FromQuery] GetEventsQuery query,
         [FromServices] IQueryHandler<GetEventsQuery, PagedResult<EventDto>> handler,
@@ -30,6 +32,7 @@ public class EventsController : ControllerBase
     }
 
     [HttpGet("{eventId:long}")]
+    [ResponseCache(CacheProfileName = CacheProfiles.DefaultPublic)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<EventDto>> GetById(
@@ -76,6 +79,7 @@ public class EventsController : ControllerBase
     }
 
     [HttpGet("{eventId:long}/sections/{sectionId:long}/seats")]
+    [ResponseCache(CacheProfileName = CacheProfiles.ShortLivedPublic)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<SectionSeatMapDto>> GetSectionSeatMap(

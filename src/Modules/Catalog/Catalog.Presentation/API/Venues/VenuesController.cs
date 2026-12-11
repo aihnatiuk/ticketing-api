@@ -12,6 +12,7 @@ using Catalog.Application.Features.Venues.Common;
 using Catalog.Application.Features.Venues.CreateVenue;
 using Catalog.Application.Features.Venues.GetVenueById;
 using Catalog.Application.Features.Venues.GetVenues;
+using Catalog.Presentation.Caching;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,6 +23,7 @@ namespace Catalog.Presentation.API.Venues;
 public class VenuesController : ControllerBase
 {
     [HttpGet]
+    [ResponseCache(CacheProfileName = CacheProfiles.DefaultPublic)]
     public async Task<ActionResult<PagedResult<VenueDto>>> Get(
         [FromQuery] GetVenuesQuery query,
         [FromServices] IQueryHandler<GetVenuesQuery, PagedResult<VenueDto>> handler,
@@ -34,6 +36,7 @@ public class VenuesController : ControllerBase
     }
 
     [HttpGet("{venueId:long}")]
+    [ResponseCache(CacheProfileName = CacheProfiles.DefaultPublic)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<VenueDto>> GetById(
@@ -63,6 +66,7 @@ public class VenuesController : ControllerBase
     }
 
     [HttpGet("{venueId:long}/pricing-zones")]
+    [ResponseCache(CacheProfileName = CacheProfiles.DefaultPublic)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<IReadOnlyList<PricingZoneDto>>> GetPricingZones(
@@ -114,6 +118,7 @@ public class VenuesController : ControllerBase
     }
 
     [HttpGet("{venueId:long}/sections")]
+    [ResponseCache(CacheProfileName = CacheProfiles.DefaultPublic)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PagedResult<SectionDto>>> GetSections(

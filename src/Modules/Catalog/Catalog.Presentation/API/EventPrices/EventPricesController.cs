@@ -4,6 +4,7 @@ using BuildingBlocks.Presentation.Extensions;
 using Catalog.Application.Features.EventPrices.Common;
 using Catalog.Application.Features.EventPrices.CreateEventPrice;
 using Catalog.Application.Features.EventPrices.GetEventPriceById;
+using Catalog.Presentation.Caching;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,6 +15,7 @@ namespace Catalog.Presentation.API.EventPrices;
 public class EventPricesController : ControllerBase
 {
     [HttpGet("{eventPriceId:long}")]
+    [ResponseCache(CacheProfileName = CacheProfiles.Never)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<EventPriceDto>> GetById(

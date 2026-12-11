@@ -4,6 +4,7 @@ using BuildingBlocks.Presentation.Extensions;
 using Catalog.Application.Features.Seats.Common;
 using Catalog.Application.Features.Seats.CreateSeats;
 using Catalog.Application.Features.Seats.GetSeats;
+using Catalog.Presentation.Caching;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -31,6 +32,7 @@ public class RowsController : ControllerBase
     }
 
     [HttpGet("{rowId:long}/seats")]
+    [ResponseCache(CacheProfileName = CacheProfiles.DefaultPublic)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<IReadOnlyList<SeatDto>>> GetSeats(

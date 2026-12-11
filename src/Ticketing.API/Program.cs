@@ -6,6 +6,7 @@ using Scalar.AspNetCore;
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
+builder.Services.AddResponseCaching();
 builder.Services.AddControllers();
 
 builder
@@ -26,8 +27,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 app.UseAuthorization();
+app.UseResponseCaching();
 
 app.MapControllers();
 
