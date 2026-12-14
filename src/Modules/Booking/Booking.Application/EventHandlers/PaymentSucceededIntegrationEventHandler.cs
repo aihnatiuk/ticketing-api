@@ -73,7 +73,7 @@ internal sealed class PaymentSucceededIntegrationEventHandler(
                 order.TotalPrice,
                 [
                     .. order.OrderItems.Select(i => new OrderLine(
-                        i.Type.ToString(),
+                        ToLineType(i.Type),
                         i.TicketTypeId,
                         i.Quantity,
                         i.UnitPrice
@@ -85,4 +85,11 @@ internal sealed class PaymentSucceededIntegrationEventHandler(
         await unitOfWork.SaveChangesAsync(cancellationToken);
         await cache.InvalidateAvailabilityCacheAsync(order.EventId, cancellationToken);
     }
+
+    private static OrderLineType ToLineType(OrderItemType type) =>
+        type switch
+        {
+            OrderItemType.DedicatedSeat => OrderLineType.DedicatedSeat,
+            OrderItemType.GeneralAdmission => OrderLineType.GeneralAdmission,
+        };
 }

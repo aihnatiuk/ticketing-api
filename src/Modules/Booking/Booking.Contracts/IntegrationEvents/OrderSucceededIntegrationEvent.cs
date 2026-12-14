@@ -26,8 +26,8 @@ public sealed record OrderSucceededIntegrationEvent(
 /// <summary>
 /// A purchased order item.
 /// </summary>
-/// <param name="Type">The kind of the item, e.g. a dedicated seat or a general admission ticket.</param>
+/// <param name="Type">The kind of the item.</param>
 /// <param name="TicketTypeId">The Catalog ticket type of the item.</param>
 /// <param name="Quantity">The number of tickets.</param>
 /// <param name="UnitPrice">The price of a single ticket.</param>
-public sealed record OrderLine(string Type, long TicketTypeId, int Quantity, decimal UnitPrice);
+public sealed record OrderLine(OrderLineType Type, long TicketTypeId, int Quantity, decimal UnitPrice);

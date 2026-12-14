@@ -1,3 +1,5 @@
+using Booking.Contracts.IntegrationEvents;
+
 namespace Notification.Module.Templates.OrderConfirmation;
 
 /// <summary>
@@ -10,4 +12,4 @@ internal sealed record OrderConfirmationPayload(
     IReadOnlyList<OrderConfirmationLine> Lines
 );
 
-internal sealed record OrderConfirmationLine(string Type, int Quantity, decimal UnitPrice);
+internal sealed record OrderConfirmationLine(OrderLineType Type, int Quantity, decimal UnitPrice);
