@@ -18,9 +18,7 @@ namespace Booking.Infrastructure.Persistence.Migrations
                 schema: "booking",
                 columns: table => new
                 {
-                    Id = table
-                        .Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Id = table.Column<long>(type: "bigint", nullable: false).Annotation("SqlServer:Identity", "1, 1"),
                     EventId = table.Column<long>(type: "bigint", nullable: false),
                     SectionId = table.Column<long>(type: "bigint", nullable: false),
                     TotalSeats = table.Column<int>(type: "int", nullable: false),
@@ -41,17 +39,9 @@ namespace Booking.Infrastructure.Persistence.Migrations
                 schema: "booking",
                 columns: table => new
                 {
-                    Id = table
-                        .Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    CreatedAt = table.Column<DateTimeOffset>(
-                        type: "datetimeoffset",
-                        nullable: false
-                    ),
-                    ExpiresAt = table.Column<DateTimeOffset>(
-                        type: "datetimeoffset",
-                        nullable: false
-                    ),
+                    Id = table.Column<long>(type: "bigint", nullable: false).Annotation("SqlServer:Identity", "1, 1"),
+                    CreatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    ExpiresAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     EventId = table.Column<long>(type: "bigint", nullable: false),
                     Status = table.Column<short>(type: "smallint", nullable: false),
@@ -62,12 +52,7 @@ namespace Booking.Infrastructure.Persistence.Migrations
                         maxLength: 3,
                         nullable: false
                     ),
-                    TotalPrice = table.Column<decimal>(
-                        type: "decimal(18,2)",
-                        precision: 18,
-                        scale: 2,
-                        nullable: false
-                    ),
+                    TotalPrice = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     PaymentId = table.Column<long>(type: "bigint", nullable: true),
                 },
                 constraints: table =>
@@ -82,9 +67,7 @@ namespace Booking.Infrastructure.Persistence.Migrations
                 schema: "booking",
                 columns: table => new
                 {
-                    Id = table
-                        .Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Id = table.Column<long>(type: "bigint", nullable: false).Annotation("SqlServer:Identity", "1, 1"),
                     EventId = table.Column<long>(type: "bigint", nullable: false),
                     SeatId = table.Column<long>(type: "bigint", nullable: false),
                     Status = table.Column<short>(type: "smallint", nullable: false),
@@ -109,20 +92,13 @@ namespace Booking.Infrastructure.Persistence.Migrations
                 schema: "booking",
                 columns: table => new
                 {
-                    Id = table
-                        .Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Id = table.Column<long>(type: "bigint", nullable: false).Annotation("SqlServer:Identity", "1, 1"),
                     OrderId = table.Column<long>(type: "bigint", nullable: false),
                     CatalogRefId = table.Column<long>(type: "bigint", nullable: false),
                     Type = table.Column<short>(type: "smallint", nullable: false),
                     TicketTypeId = table.Column<long>(type: "bigint", nullable: false),
                     Quantity = table.Column<int>(type: "int", nullable: false),
-                    UnitPrice = table.Column<decimal>(
-                        type: "decimal(18,2)",
-                        precision: 18,
-                        scale: 2,
-                        nullable: false
-                    ),
+                    UnitPrice = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                 },
                 constraints: table =>
                 {
@@ -131,10 +107,7 @@ namespace Booking.Infrastructure.Persistence.Migrations
                         "CK_OrderItems_Quantity",
                         "[Quantity] > 0 AND ([Type] <> 0 OR [Quantity] = 1)"
                     );
-                    table.CheckConstraint(
-                        "CK_OrderItems_UnitPrice_NonNegative",
-                        "[UnitPrice] >= 0"
-                    );
+                    table.CheckConstraint("CK_OrderItems_UnitPrice_NonNegative", "[UnitPrice] >= 0");
                     table.ForeignKey(
                         name: "FK_OrderItems_Orders_OrderId",
                         column: x => x.OrderId,

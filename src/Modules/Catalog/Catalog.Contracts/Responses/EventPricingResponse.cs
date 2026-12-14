@@ -9,8 +9,4 @@ public sealed record EventPricingResponse(
 
 public sealed record SeatPriceResponse(long SeatId, long TicketTypeId, decimal Price);
 
-public sealed record GeneralAdmissionPriceResponse(
-    long SectionId,
-    long TicketTypeId,
-    decimal Price
-);
+public sealed record GeneralAdmissionPriceResponse(long SectionId, long TicketTypeId, decimal Price);

@@ -17,9 +17,7 @@ internal sealed class EventPublishingReader(ICatalogDbContext db) : IEventPublis
             .Where(s => s.VenueId == venueId)
             .Select(s => s.PricingZoneId)
             .Distinct()
-            .Where(zoneId =>
-                !db.EventPrices.Any(p => p.EventId == eventId && p.PricingZoneId == zoneId)
-            )
+            .Where(zoneId => !db.EventPrices.Any(p => p.EventId == eventId && p.PricingZoneId == zoneId))
             .OrderBy(zoneId => zoneId)
             .ToListAsync(cancellationToken);
     }
@@ -31,10 +29,7 @@ internal sealed class EventPublishingReader(ICatalogDbContext db) : IEventPublis
     {
         List<long> seatIds = await db
             .Seats.AsNoTracking()
-            .Where(s =>
-                s.Row!.Section!.VenueId == venueId
-                && s.Row.Section.Type == SectionType.ReservedSeating
-            )
+            .Where(s => s.Row!.Section!.VenueId == venueId && s.Row.Section.Type == SectionType.ReservedSeating)
             .OrderBy(s => s.Id)
             .Select(s => s.Id)
             .ToListAsync(cancellationToken);

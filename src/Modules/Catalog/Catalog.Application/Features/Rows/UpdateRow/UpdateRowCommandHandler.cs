@@ -12,10 +12,7 @@ internal sealed class UpdateRowCommandHandler(
     IUnitOfWork<CatalogModule> unitOfWork
 ) : ICommandHandler<UpdateRowCommand>
 {
-    public async Task<Result> HandleAsync(
-        UpdateRowCommand command,
-        CancellationToken cancellationToken = default
-    )
+    public async Task<Result> HandleAsync(UpdateRowCommand command, CancellationToken cancellationToken = default)
     {
         Row? row = await rows.GetByIdWithSectionAsync(command.Id, cancellationToken);
         if (row is null)

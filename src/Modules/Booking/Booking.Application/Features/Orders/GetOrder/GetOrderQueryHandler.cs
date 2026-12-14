@@ -6,13 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Booking.Application.Features.Orders.GetOrder;
 
-internal sealed class GetOrderQueryHandler(IBookingDbContext db)
-    : IQueryHandler<GetOrderQuery, OrderDto>
+internal sealed class GetOrderQueryHandler(IBookingDbContext db) : IQueryHandler<GetOrderQuery, OrderDto>
 {
-    public async Task<Result<OrderDto>> HandleAsync(
-        GetOrderQuery query,
-        CancellationToken cancellationToken = default
-    )
+    public async Task<Result<OrderDto>> HandleAsync(GetOrderQuery query, CancellationToken cancellationToken = default)
     {
         OrderDto? order = await db
             .Orders.AsNoTracking()

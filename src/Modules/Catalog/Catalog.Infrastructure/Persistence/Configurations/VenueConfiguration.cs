@@ -22,11 +22,7 @@ internal sealed class VenueConfiguration : IEntityTypeConfiguration<Venue>
             {
                 a.Property(x => x.Street).HasMaxLength(200).IsRequired();
                 a.Property(x => x.City).HasMaxLength(100).IsRequired();
-                a.Property(x => x.CountryCode)
-                    .HasMaxLength(2)
-                    .IsFixedLength()
-                    .IsUnicode(false)
-                    .IsRequired(); // ISO 3166-1 alpha-2
+                a.Property(x => x.CountryCode).HasMaxLength(2).IsFixedLength().IsUnicode(false).IsRequired(); // ISO 3166-1 alpha-2
             }
         );
         builder.Navigation(v => v.Address).IsRequired();

@@ -10,15 +10,11 @@ public class BaseRepository<TEntity, TId>(DbContext context) : IRepository<TEnti
 {
     protected DbSet<TEntity> Entities { get; } = context.Set<TEntity>();
 
-    public virtual async Task<TEntity?> GetByIdAsync(
-        TId id,
-        CancellationToken cancellationToken = default
-    ) => await Entities.FindAsync([id], cancellationToken);
+    public virtual async Task<TEntity?> GetByIdAsync(TId id, CancellationToken cancellationToken = default) =>
+        await Entities.FindAsync([id], cancellationToken);
 
-    public async Task<TEntity[]> GetByIdsAsync(
-        IEnumerable<TId> ids,
-        CancellationToken cancellationToken = default
-    ) => await Entities.Where(e => ids.Contains(e.Id)).ToArrayAsync(cancellationToken);
+    public async Task<TEntity[]> GetByIdsAsync(IEnumerable<TId> ids, CancellationToken cancellationToken = default) =>
+        await Entities.Where(e => ids.Contains(e.Id)).ToArrayAsync(cancellationToken);
 
     public virtual void Add(TEntity entity) => Entities.Add(entity);
 

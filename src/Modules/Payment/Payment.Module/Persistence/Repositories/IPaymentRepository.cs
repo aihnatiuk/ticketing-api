@@ -11,10 +11,7 @@ internal interface IPaymentRepository : IRepository<PaymentTransaction, long>
     /// <param name="orderId">Id of an order for which to load the transaction.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Payment transaction if found, null otherwise.</returns>
-    Task<PaymentTransaction?> GetPendingByOrderIdAsync(
-        long orderId,
-        CancellationToken cancellationToken = default
-    );
+    Task<PaymentTransaction?> GetPendingByOrderIdAsync(long orderId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Checks if there is any completed payment for the given order.
@@ -22,10 +19,7 @@ internal interface IPaymentRepository : IRepository<PaymentTransaction, long>
     /// <param name="orderId">Id of an order to check.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>True if has completed payment, false otherwise.</returns>
-    Task<bool> AnyCompletedForOrderAsync(
-        long orderId,
-        CancellationToken cancellationToken = default
-    );
+    Task<bool> AnyCompletedForOrderAsync(long orderId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Counts the failed payment attempts of the given order.

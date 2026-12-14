@@ -10,10 +10,8 @@ namespace Booking.Application.EventHandlers;
 /// <summary>
 /// Creates the availability records of a newly published event.
 /// </summary>
-internal sealed class EventPublishedIntegrationEventHandler(
-    IBookingDbContext db,
-    IUnitOfWork<BookingModule> unitOfWork
-) : IIntegrationEventHandler<EventPublishedIntegrationEvent>
+internal sealed class EventPublishedIntegrationEventHandler(IBookingDbContext db, IUnitOfWork<BookingModule> unitOfWork)
+    : IIntegrationEventHandler<EventPublishedIntegrationEvent>
 {
     public async Task HandleAsync(
         EventPublishedIntegrationEvent integrationEvent,
@@ -21,24 +19,18 @@ internal sealed class EventPublishedIntegrationEventHandler(
     )
     {
         bool alreadySeeded =
-            await db.DedicatedSeats.AnyAsync(
-                s => s.EventId == integrationEvent.EventId,
-                cancellationToken
-            )
-            || await db.GeneralSeats.AnyAsync(
-                s => s.EventId == integrationEvent.EventId,
-                cancellationToken
-            );
+            await db.DedicatedSeats.AnyAsync(s => s.EventId == integrationEvent.EventId, cancellationToken)
+            || await db.GeneralAdmissions.AnyAsync(s => s.EventId == integrationEvent.EventId, cancellationToken);
         if (alreadySeeded)
         {
             return;
         }
 
-        db.GeneralSeats.AddRange(
-            integrationEvent.GeneralAdmissionSections.Select(section => new GeneralSeat
+        db.GeneralAdmissions.AddRange(
+            integrationEvent.GeneralAdmissionSections.Select(section => new GeneralAdmission
             {
                 EventId = integrationEvent.EventId,
-                SectionId = section.SectionId,
+                CatalogSectionId = section.SectionId,
                 TotalSeats = section.Capacity,
                 AvailableSeats = section.Capacity,
             })
@@ -48,7 +40,7 @@ internal sealed class EventPublishedIntegrationEventHandler(
             integrationEvent.SeatIds.Select(seatId => new DedicatedSeat
             {
                 EventId = integrationEvent.EventId,
-                SeatId = seatId,
+                CatalogSeatId = seatId,
             })
         );
 

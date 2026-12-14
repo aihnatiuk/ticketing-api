@@ -22,8 +22,5 @@ public static class SectionErrors
         );
 
     public static Error LabelTaken(string label) =>
-        Error.Conflict(
-            "Sections.LabelTaken",
-            $"{nameof(Section)} with label '{label}' already exists in this venue."
-        );
+        Error.Conflict("Sections.LabelTaken", $"{nameof(Section)} with label '{label}' already exists in this venue.");
 }

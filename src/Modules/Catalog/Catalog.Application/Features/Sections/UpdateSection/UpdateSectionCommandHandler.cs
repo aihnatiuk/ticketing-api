@@ -16,10 +16,7 @@ internal sealed class UpdateSectionCommandHandler(
     IUnitOfWork<CatalogModule> unitOfWork
 ) : ICommandHandler<UpdateSectionCommand>
 {
-    public async Task<Result> HandleAsync(
-        UpdateSectionCommand command,
-        CancellationToken cancellationToken = default
-    )
+    public async Task<Result> HandleAsync(UpdateSectionCommand command, CancellationToken cancellationToken = default)
     {
         Section? section = await sections.GetByIdAsync(command.Id, cancellationToken);
         if (section is null)
@@ -43,19 +40,13 @@ internal sealed class UpdateSectionCommandHandler(
             return SectionErrors.LabelTaken(command.Label);
         }
 
-        PricingZone? zone = await pricingZones.GetByIdAsync(
-            command.PricingZoneId,
-            cancellationToken
-        );
+        PricingZone? zone = await pricingZones.GetByIdAsync(command.PricingZoneId, cancellationToken);
         if (zone is null || zone.VenueId != section.VenueId)
         {
             return PricingZoneErrors.NotFound(command.PricingZoneId);
         }
 
-        if (
-            section.Type == SectionType.ReservedSeating
-            && command.Type == SectionType.GeneralAdmission
-        )
+        if (section.Type == SectionType.ReservedSeating && command.Type == SectionType.GeneralAdmission)
         {
             await rows.RemoveBySectionAsync(section.Id, cancellationToken);
         }

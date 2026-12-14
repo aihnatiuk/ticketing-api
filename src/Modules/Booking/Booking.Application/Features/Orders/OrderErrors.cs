@@ -14,10 +14,7 @@ public static class OrderErrors
         Error.Conflict("Order.NotPending", $"Order with id: '{orderId}' is not pending.");
 
     public static Error NotPayable(long orderId) =>
-        Error.Conflict(
-            "Order.NotPayable",
-            $"Order with id: '{orderId}' is not in a state that allows payment."
-        );
+        Error.Conflict("Order.NotPayable", $"Order with id: '{orderId}' is not in a state that allows payment.");
 
     public static Error EmptyOrder(long orderId) =>
         Error.Validation("Order.Empty", $"Order with id: '{orderId}' has no items to pay for.");
@@ -32,11 +29,7 @@ public static class OrderErrors
         );
 
     public static Error SeatsNotFound(IReadOnlyCollection<long> seatIds) =>
-        Error.NotFound(
-            "Order.SeatsNotFound",
-            $"Some seats were not found for this event.",
-            seatIds
-        );
+        Error.NotFound("Order.SeatsNotFound", $"Some seats were not found for this event.", seatIds);
 
     public static Error SeatsUnavailable(IReadOnlyCollection<long> seatIds) =>
         Error.Conflict("Order.SeatsUnavailable", $"Some seats are not available.", seatIds);
@@ -56,9 +49,5 @@ public static class OrderErrors
         );
 
     public static Error NotEnoughTickets(IReadOnlyCollection<long> sectionIds) =>
-        Error.Conflict(
-            "Order.NotEnoughTickets",
-            "Not enough tickets left in general admission sections.",
-            sectionIds
-        );
+        Error.Conflict("Order.NotEnoughTickets", "Not enough tickets left in general admission sections.", sectionIds);
 }

@@ -55,24 +55,18 @@ public sealed class CatalogModule(ICatalogDbContext dbContext) : ICatalogModule
             return seatPrices.Error;
         }
 
-        Result<List<GeneralAdmissionPriceResponse>> admissionPrices =
-            await GetGeneralAdmissionPricesAsync(
-                @event.Id,
-                @event.VenueId,
-                generalAdmissionPriceRequests ?? [],
-                cancellationToken
-            );
+        Result<List<GeneralAdmissionPriceResponse>> admissionPrices = await GetGeneralAdmissionPricesAsync(
+            @event.Id,
+            @event.VenueId,
+            generalAdmissionPriceRequests ?? [],
+            cancellationToken
+        );
         if (admissionPrices.IsFailure)
         {
             return admissionPrices.Error;
         }
 
-        return new EventPricingResponse(
-            @event.Id,
-            @event.Currency,
-            seatPrices.Value,
-            admissionPrices.Value
-        );
+        return new EventPricingResponse(@event.Id, @event.Currency, seatPrices.Value, admissionPrices.Value);
     }
 
     private async Task<Result<List<SeatPriceResponse>>> GetSeatPricesAsync(
@@ -104,13 +98,12 @@ public sealed class CatalogModule(ICatalogDbContext dbContext) : ICatalogModule
             return SeatErrors.NotFoundForEvent(eventId, missingSeatIds);
         }
 
-        Dictionary<(long PricingZoneId, long TicketTypeId), decimal> priceMap =
-            await LoadPriceMapAsync(
-                eventId,
-                zoneBySeat.Values,
-                ticketTypesBySeat.Values.SelectMany(x => x),
-                cancellationToken
-            );
+        Dictionary<(long PricingZoneId, long TicketTypeId), decimal> priceMap = await LoadPriceMapAsync(
+            eventId,
+            zoneBySeat.Values,
+            ticketTypesBySeat.Values.SelectMany(x => x),
+            cancellationToken
+        );
 
         return MapPrices(
             ticketTypesBySeat,
@@ -140,9 +133,7 @@ public sealed class CatalogModule(ICatalogDbContext dbContext) : ICatalogModule
 
         Dictionary<long, long> zoneBySection = await dbContext
             .Sections.Where(s =>
-                sectionIds.Contains(s.Id)
-                && s.VenueId == venueId
-                && s.Type == SectionType.GeneralAdmission
+                sectionIds.Contains(s.Id) && s.VenueId == venueId && s.Type == SectionType.GeneralAdmission
             )
             .Select(s => new { s.Id, s.PricingZoneId })
             .ToDictionaryAsync(x => x.Id, x => x.PricingZoneId, cancellationToken);
@@ -153,26 +144,22 @@ public sealed class CatalogModule(ICatalogDbContext dbContext) : ICatalogModule
             return SectionErrors.NotFoundForEvent(eventId, missingSectionIds);
         }
 
-        Dictionary<(long PricingZoneId, long TicketTypeId), decimal> priceMap =
-            await LoadPriceMapAsync(
-                eventId,
-                zoneBySection.Values,
-                ticketTypesBySection.Values.SelectMany(x => x),
-                cancellationToken
-            );
+        Dictionary<(long PricingZoneId, long TicketTypeId), decimal> priceMap = await LoadPriceMapAsync(
+            eventId,
+            zoneBySection.Values,
+            ticketTypesBySection.Values.SelectMany(x => x),
+            cancellationToken
+        );
 
         return MapPrices(
             ticketTypesBySection,
             zoneBySection,
             priceMap,
-            (sectionId, ticketTypeId, price) =>
-                new GeneralAdmissionPriceResponse(sectionId, ticketTypeId, price)
+            (sectionId, ticketTypeId, price) => new GeneralAdmissionPriceResponse(sectionId, ticketTypeId, price)
         );
     }
 
-    private async Task<
-        Dictionary<(long PricingZoneId, long TicketTypeId), decimal>
-    > LoadPriceMapAsync(
+    private async Task<Dictionary<(long PricingZoneId, long TicketTypeId), decimal>> LoadPriceMapAsync(
         long eventId,
         IEnumerable<long> pricingZoneIds,
         IEnumerable<long> ticketTypeIds,
@@ -184,9 +171,7 @@ public sealed class CatalogModule(ICatalogDbContext dbContext) : ICatalogModule
 
         return await dbContext
             .EventPrices.Where(ep =>
-                ep.EventId == eventId
-                && zones.Contains(ep.PricingZoneId)
-                && ticketTypes.Contains(ep.TicketTypeId)
+                ep.EventId == eventId && zones.Contains(ep.PricingZoneId) && ticketTypes.Contains(ep.TicketTypeId)
             )
             .Select(ep => new
             {
@@ -194,11 +179,7 @@ public sealed class CatalogModule(ICatalogDbContext dbContext) : ICatalogModule
                 ep.TicketTypeId,
                 ep.Amount,
             })
-            .ToDictionaryAsync(
-                x => (x.PricingZoneId, x.TicketTypeId),
-                x => x.Amount,
-                cancellationToken
-            );
+            .ToDictionaryAsync(x => (x.PricingZoneId, x.TicketTypeId), x => x.Amount, cancellationToken);
     }
 
     /// <summary>

@@ -21,9 +21,7 @@ internal sealed class VenueLayoutValidator(ICatalogDbContext db) : IVenueLayoutV
 
         List<string> seatedWithoutRows = await db
             .Sections.AsNoTracking()
-            .Where(s =>
-                s.VenueId == venueId && s.Type == SectionType.ReservedSeating && !s.Rows.Any()
-            )
+            .Where(s => s.VenueId == venueId && s.Type == SectionType.ReservedSeating && !s.Rows.Any())
             .OrderBy(s => s.Id)
             .Select(s => s.Label)
             .Take(maxLabelsPerViolation)
@@ -31,17 +29,13 @@ internal sealed class VenueLayoutValidator(ICatalogDbContext db) : IVenueLayoutV
 
         if (seatedWithoutRows.Count > 0)
         {
-            violations.Add(
-                new LayoutViolation(LayoutViolationCode.SeatedSectionWithoutRows, seatedWithoutRows)
-            );
+            violations.Add(new LayoutViolation(LayoutViolationCode.SeatedSectionWithoutRows, seatedWithoutRows));
         }
 
         List<string> rowsWithoutSeats = await db
             .Rows.AsNoTracking()
             .Where(r =>
-                r.Section!.VenueId == venueId
-                && r.Section.Type == SectionType.ReservedSeating
-                && !r.Seats.Any()
+                r.Section!.VenueId == venueId && r.Section.Type == SectionType.ReservedSeating && !r.Seats.Any()
             )
             .OrderBy(r => r.SectionId)
             .ThenBy(r => r.Id)
@@ -51,9 +45,7 @@ internal sealed class VenueLayoutValidator(ICatalogDbContext db) : IVenueLayoutV
 
         if (rowsWithoutSeats.Count > 0)
         {
-            violations.Add(
-                new LayoutViolation(LayoutViolationCode.RowWithoutSeats, rowsWithoutSeats)
-            );
+            violations.Add(new LayoutViolation(LayoutViolationCode.RowWithoutSeats, rowsWithoutSeats));
         }
 
         return violations;

@@ -24,26 +24,15 @@ public sealed class CatalogApi(HttpClient httpClient)
         return await responseMessage.ReadApiResponseAsync<long>(cancellationToken);
     }
 
-    public async Task<long> CreateVenueAsync(
-        CreateVenueCommand command,
-        CancellationToken cancellationToken
-    )
+    public async Task<long> CreateVenueAsync(CreateVenueCommand command, CancellationToken cancellationToken)
     {
-        HttpResponseMessage responseMessage = await httpClient.PostAsJsonAsync(
-            "venues",
-            command,
-            cancellationToken
-        );
+        HttpResponseMessage responseMessage = await httpClient.PostAsJsonAsync("venues", command, cancellationToken);
         await responseMessage.EnsureApiSuccessAsync(cancellationToken);
 
         return await responseMessage.ReadApiResponseAsync<long>(cancellationToken);
     }
 
-    public async Task<long> CreatePricingZoneAsync(
-        long venueId,
-        string label,
-        CancellationToken cancellationToken
-    )
+    public async Task<long> CreatePricingZoneAsync(long venueId, string label, CancellationToken cancellationToken)
     {
         HttpResponseMessage responseMessage = await httpClient.PostAsJsonAsync(
             $"venues/{venueId}/pricing-zones",
@@ -68,9 +57,9 @@ public sealed class CatalogApi(HttpClient httpClient)
         );
         await responseMessage.EnsureApiSuccessAsync(cancellationToken);
 
-        IReadOnlyList<long> sectionIds = await responseMessage.ReadApiResponseAsync<
-            IReadOnlyList<long>
-        >(cancellationToken);
+        IReadOnlyList<long> sectionIds = await responseMessage.ReadApiResponseAsync<IReadOnlyList<long>>(
+            cancellationToken
+        );
         if (sectionIds.Count != 1)
         {
             throw new ApiClientException($"Expected one section id, got {sectionIds.Count}.");
@@ -79,11 +68,7 @@ public sealed class CatalogApi(HttpClient httpClient)
         return sectionIds[0];
     }
 
-    public async Task<long> CreateRowAsync(
-        long sectionId,
-        string label,
-        CancellationToken cancellationToken
-    )
+    public async Task<long> CreateRowAsync(long sectionId, string label, CancellationToken cancellationToken)
     {
         HttpResponseMessage responseMessage = await httpClient.PostAsJsonAsync(
             $"sections/{sectionId}/rows",
@@ -92,9 +77,7 @@ public sealed class CatalogApi(HttpClient httpClient)
         );
         await responseMessage.EnsureApiSuccessAsync(cancellationToken);
 
-        IReadOnlyList<long> rowIds = await responseMessage.ReadApiResponseAsync<
-            IReadOnlyList<long>
-        >(cancellationToken);
+        IReadOnlyList<long> rowIds = await responseMessage.ReadApiResponseAsync<IReadOnlyList<long>>(cancellationToken);
         if (rowIds.Count != 1)
         {
             throw new ApiClientException($"Expected one row id, got {rowIds.Count}.");
@@ -111,10 +94,7 @@ public sealed class CatalogApi(HttpClient httpClient)
     {
         HttpResponseMessage responseMessage = await httpClient.PostAsJsonAsync(
             $"rows/{rowId}/seats",
-            new CreateSeatsCommand(
-                rowId,
-                seatLabels.Select(label => new CreateSeatInput(label)).ToList()
-            ),
+            new CreateSeatsCommand(rowId, seatLabels.Select(label => new CreateSeatInput(label)).ToList()),
             cancellationToken
         );
         await responseMessage.EnsureApiSuccessAsync(cancellationToken);
@@ -122,16 +102,9 @@ public sealed class CatalogApi(HttpClient httpClient)
         return await responseMessage.ReadApiResponseAsync<IReadOnlyList<long>>(cancellationToken);
     }
 
-    public async Task<long> CreateEventAsync(
-        CreateEventCommand command,
-        CancellationToken cancellationToken
-    )
+    public async Task<long> CreateEventAsync(CreateEventCommand command, CancellationToken cancellationToken)
     {
-        HttpResponseMessage responseMessage = await httpClient.PostAsJsonAsync(
-            "events",
-            command,
-            cancellationToken
-        );
+        HttpResponseMessage responseMessage = await httpClient.PostAsJsonAsync("events", command, cancellationToken);
         await responseMessage.EnsureApiSuccessAsync(cancellationToken);
 
         return await responseMessage.ReadApiResponseAsync<long>(cancellationToken);

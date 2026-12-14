@@ -15,8 +15,6 @@ internal sealed class TicketTypeRepository(CatalogDbContext context)
         CancellationToken cancellationToken = default
     ) => Entities.AnyAsync(t => t.Label == label && t.Id != excludeTicketTypeId, cancellationToken);
 
-    public Task<bool> HasEventPricesAsync(
-        long ticketTypeId,
-        CancellationToken cancellationToken = default
-    ) => context.EventPrices.AnyAsync(p => p.TicketTypeId == ticketTypeId, cancellationToken);
+    public Task<bool> HasEventPricesAsync(long ticketTypeId, CancellationToken cancellationToken = default) =>
+        context.EventPrices.AnyAsync(p => p.TicketTypeId == ticketTypeId, cancellationToken);
 }

@@ -33,9 +33,7 @@ public sealed class PaymentTransaction : Entity<long>
     {
         if (Status != PaymentStatus.Pending)
         {
-            throw new DomainInvariantException(
-                $"Payment {Id} is {Status} and its amount can no longer be changed."
-            );
+            throw new DomainInvariantException($"Payment {Id} is {Status} and its amount can no longer be changed.");
         }
 
         Currency = currency;
@@ -46,9 +44,7 @@ public sealed class PaymentTransaction : Entity<long>
     {
         if (Status != PaymentStatus.Pending)
         {
-            throw new DomainInvariantException(
-                $"Payment {Id} is {Status} and cannot be completed."
-            );
+            throw new DomainInvariantException($"Payment {Id} is {Status} and cannot be completed.");
         }
 
         Status = PaymentStatus.Completed;

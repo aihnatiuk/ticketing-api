@@ -13,11 +13,7 @@ namespace E2ETests.Utils;
 /// Class with reusable helper methods that execute complex seeding operations
 /// and put the system into the state required for the test.
 /// </summary>
-public sealed class TestScenario(
-    CatalogApi catalogApi,
-    BookingApi bookingApi,
-    CancellationToken cancellationToken
-)
+public sealed class TestScenario(CatalogApi catalogApi, BookingApi bookingApi, CancellationToken cancellationToken)
 {
     /// <summary>
     /// Creates a venue with a fixed layout and a published event on it.
@@ -36,11 +32,7 @@ public sealed class TestScenario(
             cancellationToken
         );
 
-        long pricingZoneId = await catalogApi.CreatePricingZoneAsync(
-            venueId,
-            "Zone 1",
-            cancellationToken
-        );
+        long pricingZoneId = await catalogApi.CreatePricingZoneAsync(venueId, "Zone 1", cancellationToken);
 
         long sectionId = await catalogApi.CreateSectionAsync(
             venueId,
@@ -56,11 +48,7 @@ public sealed class TestScenario(
             cancellationToken
         );
 
-        long generalAdmissionZoneId = await catalogApi.CreatePricingZoneAsync(
-            venueId,
-            "Zone 2",
-            cancellationToken
-        );
+        long generalAdmissionZoneId = await catalogApi.CreatePricingZoneAsync(venueId, "Zone 2", cancellationToken);
 
         const int generalAdmissionCapacity = 20;
         long generalAdmissionSectionId = await catalogApi.CreateSectionAsync(
@@ -86,10 +74,7 @@ public sealed class TestScenario(
 
     public async Task<PublishedEvent> GivenPublishedEventAsync(VenueLayout venue)
     {
-        long ticketTypeId = await catalogApi.CreateTicketTypeAsync(
-            label: Guid.NewGuid().ToString(),
-            cancellationToken
-        );
+        long ticketTypeId = await catalogApi.CreateTicketTypeAsync(label: Guid.NewGuid().ToString(), cancellationToken);
         IReadOnlyList<long> ticketTypeIds = [ticketTypeId];
 
         DateTimeOffset startsAt = DateTimeOffset.UtcNow.AddDays(30);
@@ -155,10 +140,9 @@ public sealed class TestScenario(
                         );
                     }
 
-                    GeneralSeatAvailabilityDto? generalAdmission =
-                        availability.GeneralAdmission.SingleOrDefault(section =>
-                            section.SectionId == publishedEvent.Venue.GeneralAdmissionSectionId
-                        );
+                    GeneralSeatAvailabilityDto? generalAdmission = availability.GeneralAdmission.SingleOrDefault(
+                        section => section.SectionId == publishedEvent.Venue.GeneralAdmissionSectionId
+                    );
                     if (generalAdmission is null)
                     {
                         throw new InvalidOperationException(
@@ -187,9 +171,5 @@ public sealed class TestScenario(
         int GeneralAdmissionCapacity
     );
 
-    public sealed record PublishedEvent(
-        long EventId,
-        VenueLayout Venue,
-        IReadOnlyList<long> TicketTypeIds
-    );
+    public sealed record PublishedEvent(long EventId, VenueLayout Venue, IReadOnlyList<long> TicketTypeIds);
 }

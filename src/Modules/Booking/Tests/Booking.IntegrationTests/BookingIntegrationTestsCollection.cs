@@ -1,5 +1,4 @@
 namespace Booking.IntegrationTests;
 
 [CollectionDefinition(nameof(BookingIntegrationTestsCollection))]
-public class BookingIntegrationTestsCollection
-    : ICollectionFixture<BookingWebApplicationFactory> { }
+public class BookingIntegrationTestsCollection : ICollectionFixture<BookingWebApplicationFactory> { }

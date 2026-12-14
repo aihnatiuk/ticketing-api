@@ -1,8 +1,3 @@
 namespace BuildingBlocks.Application.Pagination;
 
-public sealed record PagedResult<TItem>(
-    IReadOnlyList<TItem> Items,
-    int Page,
-    int PageSize,
-    int TotalCount
-);
+public sealed record PagedResult<TItem>(IReadOnlyList<TItem> Items, int Page, int PageSize, int TotalCount);

@@ -18,14 +18,8 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                 schema: "catalog",
                 columns: table => new
                 {
-                    Id = table
-                        .Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Label = table.Column<string>(
-                        type: "nvarchar(100)",
-                        maxLength: 100,
-                        nullable: false
-                    ),
+                    Id = table.Column<long>(type: "bigint", nullable: false).Annotation("SqlServer:Identity", "1, 1"),
+                    Label = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                 },
                 constraints: table =>
                 {
@@ -38,24 +32,10 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                 schema: "catalog",
                 columns: table => new
                 {
-                    Id = table
-                        .Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Name = table.Column<string>(
-                        type: "nvarchar(200)",
-                        maxLength: 200,
-                        nullable: false
-                    ),
-                    Address_Street = table.Column<string>(
-                        type: "nvarchar(200)",
-                        maxLength: 200,
-                        nullable: false
-                    ),
-                    Address_City = table.Column<string>(
-                        type: "nvarchar(100)",
-                        maxLength: 100,
-                        nullable: false
-                    ),
+                    Id = table.Column<long>(type: "bigint", nullable: false).Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    Address_Street = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    Address_City = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Address_CountryCode = table.Column<string>(
                         type: "char(2)",
                         unicode: false,
@@ -75,23 +55,10 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                 schema: "catalog",
                 columns: table => new
                 {
-                    Id = table
-                        .Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Title = table.Column<string>(
-                        type: "nvarchar(200)",
-                        maxLength: 200,
-                        nullable: false
-                    ),
-                    Description = table.Column<string>(
-                        type: "nvarchar(2000)",
-                        maxLength: 2000,
-                        nullable: true
-                    ),
-                    StartsAt = table.Column<DateTimeOffset>(
-                        type: "datetimeoffset",
-                        nullable: false
-                    ),
+                    Id = table.Column<long>(type: "bigint", nullable: false).Annotation("SqlServer:Identity", "1, 1"),
+                    Title = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    StartsAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     EndsAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     VenueId = table.Column<long>(type: "bigint", nullable: false),
                     Currency = table.Column<string>(
@@ -106,10 +73,7 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Events", x => x.Id);
-                    table.CheckConstraint(
-                        "CK_Events_EndsAt_After_StartsAt",
-                        "[EndsAt] > [StartsAt]"
-                    );
+                    table.CheckConstraint("CK_Events_EndsAt_After_StartsAt", "[EndsAt] > [StartsAt]");
                     table.ForeignKey(
                         name: "FK_Events_Venues_VenueId",
                         column: x => x.VenueId,
@@ -126,23 +90,14 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                 schema: "catalog",
                 columns: table => new
                 {
-                    Id = table
-                        .Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Label = table.Column<string>(
-                        type: "nvarchar(100)",
-                        maxLength: 100,
-                        nullable: false
-                    ),
+                    Id = table.Column<long>(type: "bigint", nullable: false).Annotation("SqlServer:Identity", "1, 1"),
+                    Label = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     VenueId = table.Column<long>(type: "bigint", nullable: false),
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_PricingZones", x => x.Id);
-                    table.UniqueConstraint(
-                        "AK_PricingZones_Id_VenueId",
-                        x => new { x.Id, x.VenueId }
-                    );
+                    table.UniqueConstraint("AK_PricingZones_Id_VenueId", x => new { x.Id, x.VenueId });
                     table.ForeignKey(
                         name: "FK_PricingZones_Venues_VenueId",
                         column: x => x.VenueId,
@@ -159,15 +114,8 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                 schema: "catalog",
                 columns: table => new
                 {
-                    Id = table
-                        .Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Amount = table.Column<decimal>(
-                        type: "decimal(18,2)",
-                        precision: 18,
-                        scale: 2,
-                        nullable: false
-                    ),
+                    Id = table.Column<long>(type: "bigint", nullable: false).Annotation("SqlServer:Identity", "1, 1"),
+                    Amount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     EventId = table.Column<long>(type: "bigint", nullable: false),
                     PricingZoneId = table.Column<long>(type: "bigint", nullable: false),
                     TicketTypeId = table.Column<long>(type: "bigint", nullable: false),
@@ -208,14 +156,8 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                 schema: "catalog",
                 columns: table => new
                 {
-                    Id = table
-                        .Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Label = table.Column<string>(
-                        type: "nvarchar(100)",
-                        maxLength: 100,
-                        nullable: false
-                    ),
+                    Id = table.Column<long>(type: "bigint", nullable: false).Annotation("SqlServer:Identity", "1, 1"),
+                    Label = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Type = table.Column<short>(type: "smallint", nullable: false),
                     VenueId = table.Column<long>(type: "bigint", nullable: false),
                     PricingZoneId = table.Column<long>(type: "bigint", nullable: false),
@@ -247,14 +189,8 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                 schema: "catalog",
                 columns: table => new
                 {
-                    Id = table
-                        .Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Label = table.Column<string>(
-                        type: "nvarchar(50)",
-                        maxLength: 50,
-                        nullable: false
-                    ),
+                    Id = table.Column<long>(type: "bigint", nullable: false).Annotation("SqlServer:Identity", "1, 1"),
+                    Label = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     SectionId = table.Column<long>(type: "bigint", nullable: false),
                 },
                 constraints: table =>
@@ -276,14 +212,8 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                 schema: "catalog",
                 columns: table => new
                 {
-                    Id = table
-                        .Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Label = table.Column<string>(
-                        type: "nvarchar(50)",
-                        maxLength: 50,
-                        nullable: false
-                    ),
+                    Id = table.Column<long>(type: "bigint", nullable: false).Annotation("SqlServer:Identity", "1, 1"),
+                    Label = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     RowId = table.Column<long>(type: "bigint", nullable: false),
                 },
                 constraints: table =>

@@ -57,14 +57,9 @@ internal sealed class RabbitMqPublisher<TModule>(RabbitMqConnectionProvider conn
             _channel = null;
         }
 
-        IConnection connection = await connectionProvider.GetPublisherConnectionAsync(
-            cancellationToken
-        );
+        IConnection connection = await connectionProvider.GetPublisherConnectionAsync(cancellationToken);
         IChannel channel = await connection.CreateChannelAsync(
-            new CreateChannelOptions(
-                publisherConfirmationsEnabled: true,
-                publisherConfirmationTrackingEnabled: true
-            ),
+            new CreateChannelOptions(publisherConfirmationsEnabled: true, publisherConfirmationTrackingEnabled: true),
             cancellationToken
         );
         await RabbitMqTopology.DeclareEventsExchangeAsync(

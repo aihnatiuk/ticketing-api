@@ -22,19 +22,10 @@ internal sealed class EventConfiguration : IEntityTypeConfiguration<Event>
         builder.Property(e => e.StartsAt).IsRequired();
         builder.Property(e => e.EndsAt).IsRequired();
 
-        builder
-            .Property(e => e.Currency)
-            .HasMaxLength(3)
-            .IsFixedLength()
-            .IsUnicode(false)
-            .IsRequired(); // ISO 4217
+        builder.Property(e => e.Currency).HasMaxLength(3).IsFixedLength().IsUnicode(false).IsRequired(); // ISO 4217
 
         builder.Property(e => e.Status).HasConversion<short>().IsConcurrencyToken().IsRequired();
 
-        builder
-            .HasOne(e => e.Venue)
-            .WithMany()
-            .HasForeignKey(e => e.VenueId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(e => e.Venue).WithMany().HasForeignKey(e => e.VenueId).OnDelete(DeleteBehavior.Restrict);
     }
 }

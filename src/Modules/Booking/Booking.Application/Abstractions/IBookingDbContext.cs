@@ -7,7 +7,7 @@ public interface IBookingDbContext
 {
     DbSet<DedicatedSeat> DedicatedSeats { get; }
 
-    DbSet<GeneralSeat> GeneralSeats { get; }
+    DbSet<GeneralAdmission> GeneralAdmissions { get; }
 
     DbSet<Order> Orders { get; }
 

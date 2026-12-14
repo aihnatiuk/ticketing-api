@@ -7,17 +7,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Catalog.Application.Features.Rows.GetRowById;
 
-internal sealed class GetRowByIdQueryHandler(ICatalogDbContext db)
-    : IQueryHandler<GetRowByIdQuery, RowDto>
+internal sealed class GetRowByIdQueryHandler(ICatalogDbContext db) : IQueryHandler<GetRowByIdQuery, RowDto>
 {
-    public async Task<Result<RowDto>> HandleAsync(
-        GetRowByIdQuery query,
-        CancellationToken cancellationToken = default
-    )
+    public async Task<Result<RowDto>> HandleAsync(GetRowByIdQuery query, CancellationToken cancellationToken = default)
     {
-        Row? row = await db
-            .Rows.AsNoTracking()
-            .FirstOrDefaultAsync(r => r.Id == query.Id, cancellationToken);
+        Row? row = await db.Rows.AsNoTracking().FirstOrDefaultAsync(r => r.Id == query.Id, cancellationToken);
 
         if (row is null)
         {

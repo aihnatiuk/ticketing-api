@@ -54,12 +54,7 @@ public sealed class OrderItem : Entity<long>
         };
     }
 
-    public static OrderItem CreateGeneralAdmission(
-        long sectionId,
-        long ticketTypeId,
-        int quantity,
-        decimal price
-    )
+    public static OrderItem CreateGeneralAdmission(long sectionId, long ticketTypeId, int quantity, decimal price)
     {
         return new OrderItem
         {

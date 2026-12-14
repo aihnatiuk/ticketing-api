@@ -27,13 +27,7 @@ public sealed class Section : Entity<long>
 
     public PricingZone? PricingZone { get; set; }
 
-    public static Section Create(
-        string label,
-        SectionType type,
-        int? capacity,
-        long venueId,
-        long pricingZoneId
-    )
+    public static Section Create(string label, SectionType type, int? capacity, long venueId, long pricingZoneId)
     {
         EnsureValidLayout(type, capacity);
 

@@ -4,8 +4,7 @@ using Payment.Module.Domain;
 
 namespace Payment.Module.Persistence;
 
-internal sealed class PaymentDbContext(DbContextOptions<PaymentDbContext> options)
-    : DbContext(options)
+internal sealed class PaymentDbContext(DbContextOptions<PaymentDbContext> options) : DbContext(options)
 {
     public const string Schema = "payment";
 

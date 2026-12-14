@@ -12,10 +12,7 @@ internal sealed class UpdateSeatCommandHandler(
     IUnitOfWork<CatalogModule> unitOfWork
 ) : ICommandHandler<UpdateSeatCommand>
 {
-    public async Task<Result> HandleAsync(
-        UpdateSeatCommand command,
-        CancellationToken cancellationToken = default
-    )
+    public async Task<Result> HandleAsync(UpdateSeatCommand command, CancellationToken cancellationToken = default)
     {
         Seat? seat = await seats.GetByIdWithRowAndSectionAsync(command.Id, cancellationToken);
         if (seat is null)

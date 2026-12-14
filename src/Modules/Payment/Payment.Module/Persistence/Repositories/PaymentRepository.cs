@@ -13,26 +13,11 @@ internal sealed class PaymentRepository(PaymentDbContext context)
         long orderId,
         CancellationToken cancellationToken = default
     ) =>
-        Entities.FirstOrDefaultAsync(
-            p => p.OrderId == orderId && p.Status == PaymentStatus.Pending,
-            cancellationToken
-        );
+        Entities.FirstOrDefaultAsync(p => p.OrderId == orderId && p.Status == PaymentStatus.Pending, cancellationToken);
 
-    public Task<bool> AnyCompletedForOrderAsync(
-        long orderId,
-        CancellationToken cancellationToken = default
-    ) =>
-        Entities.AnyAsync(
-            p => p.OrderId == orderId && p.Status == PaymentStatus.Completed,
-            cancellationToken
-        );
+    public Task<bool> AnyCompletedForOrderAsync(long orderId, CancellationToken cancellationToken = default) =>
+        Entities.AnyAsync(p => p.OrderId == orderId && p.Status == PaymentStatus.Completed, cancellationToken);
 
-    public Task<int> CountFailedForOrderAsync(
-        long orderId,
-        CancellationToken cancellationToken = default
-    ) =>
-        Entities.CountAsync(
-            p => p.OrderId == orderId && p.Status == PaymentStatus.Failed,
-            cancellationToken
-        );
+    public Task<int> CountFailedForOrderAsync(long orderId, CancellationToken cancellationToken = default) =>
+        Entities.CountAsync(p => p.OrderId == orderId && p.Status == PaymentStatus.Failed, cancellationToken);
 }

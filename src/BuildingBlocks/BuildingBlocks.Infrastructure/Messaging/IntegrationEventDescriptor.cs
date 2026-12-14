@@ -7,9 +7,7 @@ internal record struct IntegrationEventDescriptor(string PublishingModuleName, s
     public static IntegrationEventDescriptor From(Type eventType)
     {
         if (
-            eventType
-                .GetCustomAttributes(typeof(IntegrationEventAttribute), inherit: false)
-                .FirstOrDefault()
+            eventType.GetCustomAttributes(typeof(IntegrationEventAttribute), inherit: false).FirstOrDefault()
             is not IntegrationEventAttribute attribute
         )
         {

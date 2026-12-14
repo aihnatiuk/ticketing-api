@@ -16,10 +16,7 @@ internal sealed class EventPriceRepository(CatalogDbContext context)
         CancellationToken cancellationToken = default
     ) =>
         Entities.AnyAsync(
-            p =>
-                p.EventId == eventId
-                && p.PricingZoneId == pricingZoneId
-                && p.TicketTypeId == ticketTypeId,
+            p => p.EventId == eventId && p.PricingZoneId == pricingZoneId && p.TicketTypeId == ticketTypeId,
             cancellationToken
         );
 }

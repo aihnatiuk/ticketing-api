@@ -6,10 +6,7 @@ namespace Catalog.Application.Features.PricingZones;
 public static class PricingZoneErrors
 {
     public static Error NotFound(long id) =>
-        Error.NotFound(
-            "PricingZones.NotFound",
-            $"{nameof(PricingZone)} with id {id} was not found."
-        );
+        Error.NotFound("PricingZones.NotFound", $"{nameof(PricingZone)} with id {id} was not found.");
 
     public static Error LabelTaken(string label) =>
         Error.Conflict(

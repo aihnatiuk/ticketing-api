@@ -8,10 +8,7 @@ public interface IRepository<TEntity, in TId>
 {
     Task<TEntity?> GetByIdAsync(TId id, CancellationToken cancellationToken = default);
 
-    Task<TEntity[]> GetByIdsAsync(
-        IEnumerable<TId> ids,
-        CancellationToken cancellationToken = default
-    );
+    Task<TEntity[]> GetByIdsAsync(IEnumerable<TId> ids, CancellationToken cancellationToken = default);
 
     void Add(TEntity entity);
 

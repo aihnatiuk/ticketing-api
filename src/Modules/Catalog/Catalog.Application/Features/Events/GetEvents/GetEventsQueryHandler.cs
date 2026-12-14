@@ -8,8 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Catalog.Application.Features.Events.GetEvents;
 
-internal sealed class GetEventsQueryHandler(ICatalogDbContext db)
-    : IQueryHandler<GetEventsQuery, PagedResult<EventDto>>
+internal sealed class GetEventsQueryHandler(ICatalogDbContext db) : IQueryHandler<GetEventsQuery, PagedResult<EventDto>>
 {
     public async Task<Result<PagedResult<EventDto>>> HandleAsync(
         GetEventsQuery query,

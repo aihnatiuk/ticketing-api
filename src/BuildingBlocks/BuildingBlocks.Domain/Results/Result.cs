@@ -46,9 +46,7 @@ public readonly record struct Result<TValue>
         {
             if (IsFailure)
             {
-                throw new InvalidOperationException(
-                    "The value of a failed result is not available."
-                );
+                throw new InvalidOperationException("The value of a failed result is not available.");
             }
 
             return _value!;

@@ -15,15 +15,9 @@ internal sealed class CompletePaymentCommandHandler(
     IUnitOfWork<PaymentModule> unitOfWork
 ) : ICommandHandler<CompletePaymentCommand>
 {
-    public async Task<Result> HandleAsync(
-        CompletePaymentCommand command,
-        CancellationToken cancellationToken = default
-    )
+    public async Task<Result> HandleAsync(CompletePaymentCommand command, CancellationToken cancellationToken = default)
     {
-        PaymentTransaction? payment = await payments.GetByIdAsync(
-            command.PaymentId,
-            cancellationToken
-        );
+        PaymentTransaction? payment = await payments.GetByIdAsync(command.PaymentId, cancellationToken);
         if (payment is null)
         {
             return PaymentErrors.NotFound(command.PaymentId);
@@ -40,14 +34,7 @@ internal sealed class CompletePaymentCommandHandler(
         }
 
         payment.Complete();
-        outbox.Add(
-            new PaymentSucceededIntegrationEvent(
-                payment.Id,
-                payment.OrderId,
-                payment.Amount,
-                payment.Currency
-            )
-        );
+        outbox.Add(new PaymentSucceededIntegrationEvent(payment.Id, payment.OrderId, payment.Amount, payment.Currency));
 
         try
         {

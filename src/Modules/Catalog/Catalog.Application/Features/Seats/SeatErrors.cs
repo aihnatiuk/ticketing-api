@@ -16,8 +16,5 @@ public static class SeatErrors
         );
 
     public static Error LabelTaken(string label) =>
-        Error.Conflict(
-            "Seats.LabelTaken",
-            $"{nameof(Seat)} with label '{label}' already exists in this row."
-        );
+        Error.Conflict("Seats.LabelTaken", $"{nameof(Seat)} with label '{label}' already exists in this row.");
 }

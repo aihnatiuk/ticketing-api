@@ -81,9 +81,7 @@ public class DeleteEventCommandHandlerTests
     private Event SetupEvent()
     {
         Event eventStub = GetEventStub();
-        _eventsMock
-            .Setup(x => x.GetByIdAsync(_command.EventId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(eventStub);
+        _eventsMock.Setup(x => x.GetByIdAsync(_command.EventId, It.IsAny<CancellationToken>())).ReturnsAsync(eventStub);
 
         return eventStub;
     }

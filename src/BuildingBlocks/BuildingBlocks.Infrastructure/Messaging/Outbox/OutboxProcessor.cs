@@ -60,11 +60,7 @@ internal sealed class OutboxProcessor<TModule, TContext>(
             }
             catch (Exception exception)
             {
-                logger.LogError(
-                    exception,
-                    "Outbox processing of {Context} failed",
-                    typeof(TContext).Name
-                );
+                logger.LogError(exception, "Outbox processing of {Context} failed", typeof(TContext).Name);
                 delay = FailureDelay;
             }
 
@@ -82,8 +78,7 @@ internal sealed class OutboxProcessor<TModule, TContext>(
         await using AsyncServiceScope scope = scopeFactory.CreateAsyncScope();
         TContext context = scope.ServiceProvider.GetRequiredService<TContext>();
 
-        await using IDbContextTransaction transaction =
-            await context.Database.BeginTransactionAsync(cancellationToken);
+        await using IDbContextTransaction transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
 #pragma warning disable EF1002, EF1003, S2077 // Risk of vulnerability to SQL injection.
 
@@ -112,12 +107,7 @@ internal sealed class OutboxProcessor<TModule, TContext>(
         {
             try
             {
-                await publisher.PublishAsync(
-                    message.Id,
-                    message.Type,
-                    message.Payload,
-                    cancellationToken
-                );
+                await publisher.PublishAsync(message.Id, message.Type, message.Payload, cancellationToken);
                 message.ProcessedAt = DateTimeOffset.UtcNow;
                 message.Error = null;
             }
@@ -130,8 +120,7 @@ internal sealed class OutboxProcessor<TModule, TContext>(
                     message.Type
                 );
                 message.Attempts++;
-                message.Error =
-                    exception.Message.Length > 2000 ? exception.Message[..2000] : exception.Message;
+                message.Error = exception.Message.Length > 2000 ? exception.Message[..2000] : exception.Message;
 
                 // Stop at the first failure to preserve ordering.
                 allDelivered = false;

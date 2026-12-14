@@ -13,10 +13,7 @@ namespace Payment.Module;
 /// <summary>
 /// Represents the Payment module in the application.
 /// </summary>
-internal sealed class PaymentModule(
-    IPaymentRepository payments,
-    IUnitOfWork<PaymentModule> unitOfWork
-) : IPaymentModule
+internal sealed class PaymentModule(IPaymentRepository payments, IUnitOfWork<PaymentModule> unitOfWork) : IPaymentModule
 {
     public async Task<Result<PaymentResponse>> InitiatePaymentAsync(
         long orderId,
@@ -36,10 +33,7 @@ internal sealed class PaymentModule(
             return PaymentErrors.AlreadyProcessed(orderId, PaymentStatus.Completed);
         }
 
-        PaymentTransaction? payment = await payments.GetPendingByOrderIdAsync(
-            orderId,
-            cancellationToken
-        );
+        PaymentTransaction? payment = await payments.GetPendingByOrderIdAsync(orderId, cancellationToken);
         if (payment is null)
         {
             payment = PaymentTransaction.Create(orderId, currency, amount);

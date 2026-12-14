@@ -26,14 +26,7 @@ internal sealed class UpdatePricingZoneCommandHandler(
             return Result.Success();
         }
 
-        if (
-            await pricingZones.LabelExistsAsync(
-                zone.VenueId,
-                command.Label,
-                zone.Id,
-                cancellationToken
-            )
-        )
+        if (await pricingZones.LabelExistsAsync(zone.VenueId, command.Label, zone.Id, cancellationToken))
         {
             return PricingZoneErrors.LabelTaken(command.Label);
         }

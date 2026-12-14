@@ -27,10 +27,7 @@ internal sealed class CreateEventPriceCommandHandler(
             return EventErrors.NotFound(command.EventId);
         }
 
-        PricingZone? zone = await pricingZones.GetByIdAsync(
-            command.PricingZoneId,
-            cancellationToken
-        );
+        PricingZone? zone = await pricingZones.GetByIdAsync(command.PricingZoneId, cancellationToken);
         if (zone is null)
         {
             return PricingZoneErrors.NotFound(command.PricingZoneId);
@@ -41,10 +38,7 @@ internal sealed class CreateEventPriceCommandHandler(
             return PricingZoneErrors.VenueMismatch(zone.Id, @event.VenueId);
         }
 
-        TicketType? ticketType = await ticketTypes.GetByIdAsync(
-            command.TicketTypeId,
-            cancellationToken
-        );
+        TicketType? ticketType = await ticketTypes.GetByIdAsync(command.TicketTypeId, cancellationToken);
         if (ticketType is null)
         {
             return TicketTypeErrors.NotFound(command.TicketTypeId);
@@ -59,11 +53,7 @@ internal sealed class CreateEventPriceCommandHandler(
             )
         )
         {
-            return EventPriceErrors.AlreadyExists(
-                command.EventId,
-                command.PricingZoneId,
-                command.TicketTypeId
-            );
+            return EventPriceErrors.AlreadyExists(command.EventId, command.PricingZoneId, command.TicketTypeId);
         }
 
         var eventPrice = new EventPrice

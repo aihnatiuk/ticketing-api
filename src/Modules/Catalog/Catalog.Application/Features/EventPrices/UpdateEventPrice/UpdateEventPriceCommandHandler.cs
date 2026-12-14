@@ -32,10 +32,7 @@ internal sealed class UpdateEventPriceCommandHandler(
 
         if (@event.Status == EventStatus.Completed)
         {
-            return EventPriceErrors.CannotUpdateFromCompletedEvent(
-                eventPrice.Id,
-                eventPrice.EventId
-            );
+            return EventPriceErrors.CannotUpdateFromCompletedEvent(eventPrice.Id, eventPrice.EventId);
         }
 
         eventPrice.Amount = command.Amount;

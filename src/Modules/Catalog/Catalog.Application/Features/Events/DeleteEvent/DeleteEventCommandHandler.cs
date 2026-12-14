@@ -6,15 +6,10 @@ using Catalog.Domain.Enums;
 
 namespace Catalog.Application.Features.Events.DeleteEvent;
 
-internal sealed class DeleteEventCommandHandler(
-    IEventRepository events,
-    IUnitOfWork<CatalogModule> unitOfWork
-) : ICommandHandler<DeleteEventCommand>
+internal sealed class DeleteEventCommandHandler(IEventRepository events, IUnitOfWork<CatalogModule> unitOfWork)
+    : ICommandHandler<DeleteEventCommand>
 {
-    public async Task<Result> HandleAsync(
-        DeleteEventCommand command,
-        CancellationToken cancellationToken = default
-    )
+    public async Task<Result> HandleAsync(DeleteEventCommand command, CancellationToken cancellationToken = default)
     {
         Event? @event = await events.GetByIdAsync(command.EventId, cancellationToken);
         if (@event is null)

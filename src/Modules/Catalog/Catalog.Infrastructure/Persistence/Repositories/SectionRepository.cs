@@ -15,10 +15,7 @@ internal sealed class SectionRepository(CatalogDbContext context)
         long? excludeSectionId = null,
         CancellationToken cancellationToken = default
     ) =>
-        Entities.AnyAsync(
-            s => s.VenueId == venueId && s.Label == label && s.Id != excludeSectionId,
-            cancellationToken
-        );
+        Entities.AnyAsync(s => s.VenueId == venueId && s.Label == label && s.Id != excludeSectionId, cancellationToken);
 
     public async Task<IReadOnlyList<string>> GetExistingLabelsAsync(
         long venueId,

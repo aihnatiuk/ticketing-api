@@ -5,15 +5,10 @@ using Catalog.Domain.Entities;
 
 namespace Catalog.Application.Features.Venues.UpdateVenue;
 
-internal sealed class UpdateVenueCommandHandler(
-    IVenueRepository venues,
-    IUnitOfWork<CatalogModule> unitOfWork
-) : ICommandHandler<UpdateVenueCommand>
+internal sealed class UpdateVenueCommandHandler(IVenueRepository venues, IUnitOfWork<CatalogModule> unitOfWork)
+    : ICommandHandler<UpdateVenueCommand>
 {
-    public async Task<Result> HandleAsync(
-        UpdateVenueCommand command,
-        CancellationToken cancellationToken = default
-    )
+    public async Task<Result> HandleAsync(UpdateVenueCommand command, CancellationToken cancellationToken = default)
     {
         Venue? venue = await venues.GetByIdAsync(command.Id, cancellationToken);
         if (venue is null)

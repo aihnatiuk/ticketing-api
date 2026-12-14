@@ -31,13 +31,13 @@ namespace Booking.Infrastructure.Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<long>("CatalogSeatId")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("EventId")
                         .HasColumnType("bigint");
 
                     b.Property<long?>("OrderId")
-                        .HasColumnType("bigint");
-
-                    b.Property<long>("SeatId")
                         .HasColumnType("bigint");
 
                     b.Property<short>("Status")
@@ -48,13 +48,13 @@ namespace Booking.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OrderId");
 
-                    b.HasIndex("EventId", "SeatId")
+                    b.HasIndex("EventId", "CatalogSeatId")
                         .IsUnique();
 
                     b.ToTable("DedicatedSeats", "booking");
                 });
 
-            modelBuilder.Entity("Booking.Domain.Entities.GeneralSeat", b =>
+            modelBuilder.Entity("Booking.Domain.Entities.GeneralAdmission", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -65,10 +65,10 @@ namespace Booking.Infrastructure.Persistence.Migrations
                     b.Property<int>("AvailableSeats")
                         .HasColumnType("int");
 
-                    b.Property<long>("EventId")
+                    b.Property<long>("CatalogSectionId")
                         .HasColumnType("bigint");
 
-                    b.Property<long>("SectionId")
+                    b.Property<long>("EventId")
                         .HasColumnType("bigint");
 
                     b.Property<int>("TotalSeats")
@@ -76,12 +76,12 @@ namespace Booking.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("EventId", "SectionId")
+                    b.HasIndex("EventId", "CatalogSectionId")
                         .IsUnique();
 
-                    b.ToTable("GeneralSeats", "booking", t =>
+                    b.ToTable("GeneralAdmission", "booking", t =>
                         {
-                            t.HasCheckConstraint("CK_GeneralSeats_Availability", "[AvailableSeats] >= 0 AND [AvailableSeats] <= [TotalSeats]");
+                            t.HasCheckConstraint("CK_GeneralAdmissions_Availability", "[AvailableSeats] >= 0 AND [AvailableSeats] <= [TotalSeats]");
                         });
                 });
 

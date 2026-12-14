@@ -13,12 +13,7 @@ internal static class RabbitMqTopology
         string exchange,
         CancellationToken cancellationToken
     ) =>
-        channel.ExchangeDeclareAsync(
-            exchange,
-            ExchangeType.Topic,
-            durable: true,
-            cancellationToken: cancellationToken
-        );
+        channel.ExchangeDeclareAsync(exchange, ExchangeType.Topic, durable: true, cancellationToken: cancellationToken);
 
     public static Task DeclareDeadLetterExchangeAsync(
         IChannel channel,
@@ -72,11 +67,6 @@ internal static class RabbitMqTopology
             },
             cancellationToken: cancellationToken
         );
-        await channel.QueueBindAsync(
-            queueName,
-            sourceExchange,
-            routingKey,
-            cancellationToken: cancellationToken
-        );
+        await channel.QueueBindAsync(queueName, sourceExchange, routingKey, cancellationToken: cancellationToken);
     }
 }

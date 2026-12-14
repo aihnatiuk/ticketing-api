@@ -35,10 +35,7 @@ internal sealed class PaymentSucceededIntegrationEventHandler(
         }
 
         // Money was taken for an order that cannot be fulfilled
-        if (
-            order.Status != OrderStatus.PaymentProcessing
-            || order.PaymentId != integrationEvent.PaymentId
-        )
+        if (order.Status != OrderStatus.PaymentProcessing || order.PaymentId != integrationEvent.PaymentId)
         {
             throw new InvalidOperationException(
                 $"Payment {integrationEvent.PaymentId} succeeded, but order {order.Id} is {order.Status} with payment {order.PaymentId}."
@@ -47,16 +44,10 @@ internal sealed class PaymentSucceededIntegrationEventHandler(
 
         long[] seatIds =
         [
-            .. order
-                .OrderItems.Where(i => i.Type == OrderItemType.DedicatedSeat)
-                .Select(i => i.CatalogRefId),
+            .. order.OrderItems.Where(i => i.Type == OrderItemType.DedicatedSeat).Select(i => i.CatalogRefId),
         ];
 
-        DedicatedSeat[] dedicatedSeats = await seats.GetDedicatedSeatsAsync(
-            order.EventId,
-            seatIds,
-            cancellationToken
-        );
+        DedicatedSeat[] dedicatedSeats = await seats.GetDedicatedSeatsAsync(order.EventId, seatIds, cancellationToken);
         foreach (DedicatedSeat seat in dedicatedSeats)
         {
             seat.Sell();

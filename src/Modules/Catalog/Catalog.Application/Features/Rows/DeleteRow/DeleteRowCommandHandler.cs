@@ -12,10 +12,7 @@ internal sealed class DeleteRowCommandHandler(
     IUnitOfWork<CatalogModule> unitOfWork
 ) : ICommandHandler<DeleteRowCommand>
 {
-    public async Task<Result> HandleAsync(
-        DeleteRowCommand command,
-        CancellationToken cancellationToken = default
-    )
+    public async Task<Result> HandleAsync(DeleteRowCommand command, CancellationToken cancellationToken = default)
     {
         Row? row = await rows.GetByIdWithSectionAsync(command.Id, cancellationToken);
         if (row is null)

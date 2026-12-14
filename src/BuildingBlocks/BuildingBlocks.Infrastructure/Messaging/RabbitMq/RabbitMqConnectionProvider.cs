@@ -8,8 +8,7 @@ namespace BuildingBlocks.Infrastructure.Messaging.RabbitMq;
 /// and one for consuming, as recommended in https://www.rabbitmq.com/docs/connections#flow-control
 /// Modules open their own channels on these connections.
 /// </summary>
-internal sealed class RabbitMqConnectionProvider(IOptions<RabbitMqOptions> options)
-    : IAsyncDisposable
+internal sealed class RabbitMqConnectionProvider(IOptions<RabbitMqOptions> options) : IAsyncDisposable
 {
     private readonly LazyConnection _publisher = new(options, "ticketing-publisher");
     private readonly LazyConnection _consumer = new(options, "ticketing-consumer");
@@ -26,8 +25,7 @@ internal sealed class RabbitMqConnectionProvider(IOptions<RabbitMqOptions> optio
         await _consumer.DisposeAsync();
     }
 
-    private sealed class LazyConnection(IOptions<RabbitMqOptions> options, string name)
-        : IAsyncDisposable
+    private sealed class LazyConnection(IOptions<RabbitMqOptions> options, string name) : IAsyncDisposable
     {
         private readonly SemaphoreSlim _gate = new(1, 1);
         private IConnection? _connection;

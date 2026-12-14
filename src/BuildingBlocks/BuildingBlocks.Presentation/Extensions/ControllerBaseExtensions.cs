@@ -36,8 +36,7 @@ public static class ControllerBaseExtensions
             ),
         };
 
-        static Dictionary<string, object?> DefaultExtensions(Error error) =>
-            new() { ["errorCode"] = error.Code };
+        static Dictionary<string, object?> DefaultExtensions(Error error) => new() { ["errorCode"] = error.Code };
 
         static Dictionary<string, object?> DetailedExtensions(Error error)
         {

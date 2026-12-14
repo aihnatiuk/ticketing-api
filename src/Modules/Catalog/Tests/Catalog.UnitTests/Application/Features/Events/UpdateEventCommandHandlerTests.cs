@@ -37,9 +37,7 @@ public class UpdateEventCommandHandlerTests
     [Fact]
     public async Task EventDoesNotExist_ReturnsNotFoundErrorAndDoesNotSave()
     {
-        _eventsMock
-            .Setup(x => x.GetByIdAsync(_command.Id, It.IsAny<CancellationToken>()))
-            .ReturnsAsync((Event?)null);
+        _eventsMock.Setup(x => x.GetByIdAsync(_command.Id, It.IsAny<CancellationToken>())).ReturnsAsync((Event?)null);
         Error expectedError = EventErrors.NotFound(_command.Id);
 
         Result result = await _sut.HandleAsync(_command, _cancellationToken);
@@ -111,9 +109,7 @@ public class UpdateEventCommandHandlerTests
             .Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException());
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            _sut.HandleAsync(_command, _cancellationToken)
-        );
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _sut.HandleAsync(_command, _cancellationToken));
     }
 
     private Event GetEventStub(string currency)
@@ -133,9 +129,7 @@ public class UpdateEventCommandHandlerTests
     private Event SetupEvent(string currency)
     {
         Event eventStub = GetEventStub(currency);
-        _eventsMock
-            .Setup(x => x.GetByIdAsync(_command.Id, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(eventStub);
+        _eventsMock.Setup(x => x.GetByIdAsync(_command.Id, It.IsAny<CancellationToken>())).ReturnsAsync(eventStub);
 
         return eventStub;
     }

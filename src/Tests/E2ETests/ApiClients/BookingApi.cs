@@ -9,10 +9,7 @@ namespace E2ETests.ApiClients;
 
 public sealed class BookingApi(HttpClient httpClient)
 {
-    public async Task<AvailabilityDto?> GetAvailabilityAsync(
-        long eventId,
-        CancellationToken cancellationToken
-    )
+    public async Task<AvailabilityDto?> GetAvailabilityAsync(long eventId, CancellationToken cancellationToken)
     {
         HttpResponseMessage responseMessage = await httpClient.GetAsync(
             $"events/{eventId}/availability",
@@ -30,26 +27,16 @@ public sealed class BookingApi(HttpClient httpClient)
 
     public async Task<OrderDto> GetOrderAsync(long orderId, CancellationToken cancellationToken)
     {
-        HttpResponseMessage responseMessage = await httpClient.GetAsync(
-            $"orders/{orderId}",
-            cancellationToken
-        );
+        HttpResponseMessage responseMessage = await httpClient.GetAsync($"orders/{orderId}", cancellationToken);
 
         await responseMessage.EnsureApiSuccessAsync(cancellationToken);
 
         return await responseMessage.ReadApiResponseAsync<OrderDto>(cancellationToken);
     }
 
-    public async Task<OrderDto> CreateOrderAsync(
-        CreateOrderCommand command,
-        CancellationToken cancellationToken
-    )
+    public async Task<OrderDto> CreateOrderAsync(CreateOrderCommand command, CancellationToken cancellationToken)
     {
-        HttpResponseMessage responseMessage = await httpClient.PostAsJsonAsync(
-            "orders",
-            command,
-            cancellationToken
-        );
+        HttpResponseMessage responseMessage = await httpClient.PostAsJsonAsync("orders", command, cancellationToken);
 
         await responseMessage.EnsureApiSuccessAsync(cancellationToken);
 
@@ -89,10 +76,7 @@ public sealed class BookingApi(HttpClient httpClient)
         return await responseMessage.ReadApiResponseAsync<OrderDto>(cancellationToken);
     }
 
-    public async Task<PaymentInitiatedDto> InitiatePaymentAsync(
-        long orderId,
-        CancellationToken cancellationToken
-    )
+    public async Task<PaymentInitiatedDto> InitiatePaymentAsync(long orderId, CancellationToken cancellationToken)
     {
         HttpResponseMessage responseMessage = await httpClient.PostAsync(
             $"orders/{orderId}/payment",

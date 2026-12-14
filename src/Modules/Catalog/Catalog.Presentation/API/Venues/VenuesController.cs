@@ -42,10 +42,7 @@ public class VenuesController : ControllerBase
         CancellationToken cancellationToken
     )
     {
-        Result<VenueDto> result = await handler.HandleAsync(
-            new GetVenueByIdQuery(venueId),
-            cancellationToken
-        );
+        Result<VenueDto> result = await handler.HandleAsync(new GetVenueByIdQuery(venueId), cancellationToken);
 
         return result.IsSuccess ? result.Value : this.ToProblem(result.Error);
     }
@@ -96,9 +93,7 @@ public class VenuesController : ControllerBase
         command = command with { VenueId = venueId };
         Result<long> result = await handler.HandleAsync(command, cancellationToken);
 
-        return result.IsSuccess
-            ? StatusCode(StatusCodes.Status201Created, result.Value)
-            : this.ToProblem(result.Error);
+        return result.IsSuccess ? StatusCode(StatusCodes.Status201Created, result.Value) : this.ToProblem(result.Error);
     }
 
     [HttpPost("{venueId:long}/sections")]
@@ -115,9 +110,7 @@ public class VenuesController : ControllerBase
         command = command with { VenueId = venueId };
         Result<IReadOnlyList<long>> result = await handler.HandleAsync(command, cancellationToken);
 
-        return result.IsSuccess
-            ? StatusCode(StatusCodes.Status201Created, result.Value)
-            : this.ToProblem(result.Error);
+        return result.IsSuccess ? StatusCode(StatusCodes.Status201Created, result.Value) : this.ToProblem(result.Error);
     }
 
     [HttpGet("{venueId:long}/sections")]
