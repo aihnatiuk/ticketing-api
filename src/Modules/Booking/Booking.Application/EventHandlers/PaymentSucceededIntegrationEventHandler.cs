@@ -1,5 +1,6 @@
 using Booking.Application.Abstractions;
 using Booking.Application.Caching;
+using Booking.Contracts.IntegrationEvents;
 using Booking.Domain.Entities;
 using Booking.Domain.Enums;
 using BuildingBlocks.Application.Abstractions;
@@ -9,15 +10,20 @@ using Payment.Contracts.IntegrationEvents;
 namespace Booking.Application.EventHandlers;
 
 /// <summary>
-/// Marks the order as paid and sells its dedicated seats once the payment has succeeded.
+/// Marks the order as paid and sells its dedicated seats once the payment has succeeded,
+/// then announces that the order has succeeded.
 /// </summary>
 internal sealed class PaymentSucceededIntegrationEventHandler(
     IOrderRepository orders,
     ISeatRepository seats,
     IUnitOfWork<BookingModule> unitOfWork,
+    IOutbox<BookingModule> outbox,
     IBookingCache cache
 ) : IIntegrationEventHandler<PaymentSucceededIntegrationEvent>
 {
+    // TODO: Replace with the customer's email captured at order creation once Identity is implemented.
+    private const string StubCustomerEmail = "customer@example.com";
+
     public async Task HandleAsync(
         PaymentSucceededIntegrationEvent integrationEvent,
         CancellationToken cancellationToken = default
@@ -56,6 +62,25 @@ internal sealed class PaymentSucceededIntegrationEventHandler(
         }
 
         order.MarkPaid();
+
+        outbox.Add(
+            new OrderSucceededIntegrationEvent(
+                order.Id,
+                order.UserId,
+                StubCustomerEmail,
+                order.EventId,
+                order.Currency,
+                order.TotalPrice,
+                [
+                    .. order.OrderItems.Select(i => new OrderLine(
+                        i.Type.ToString(),
+                        i.TicketTypeId,
+                        i.Quantity,
+                        i.UnitPrice
+                    )),
+                ]
+            )
+        );
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         await cache.InvalidateAvailabilityCacheAsync(order.EventId, cancellationToken);

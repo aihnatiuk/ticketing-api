@@ -27,6 +27,7 @@ public static class DependencyInjection
             configuration,
             messaging =>
                 messaging
+                    .UseOutbox()
                     .Subscribe<EventPublishedIntegrationEvent>()
                     .Subscribe<PaymentSucceededIntegrationEvent>()
                     .Subscribe<PaymentFailedIntegrationEvent>()

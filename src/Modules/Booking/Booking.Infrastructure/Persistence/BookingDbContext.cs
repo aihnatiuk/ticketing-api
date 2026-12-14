@@ -23,6 +23,7 @@ internal sealed class BookingDbContext(DbContextOptions<BookingDbContext> option
     {
         modelBuilder.HasDefaultSchema(Schema);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(BookingDbContext).Assembly);
+        modelBuilder.ApplyOutboxConfiguration();
         modelBuilder.ApplyInboxConfiguration();
     }
 }
