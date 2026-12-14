@@ -1,4 +1,7 @@
+using Booking.Contracts.IntegrationEvents;
+using BuildingBlocks.Application;
 using BuildingBlocks.Application.Abstractions;
+using BuildingBlocks.Infrastructure.Messaging.Configuration;
 using BuildingBlocks.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -16,6 +19,11 @@ public static class DependencyInjection
     )
     {
         services.AddPersistence(configuration);
+        services.AddIntegrationEventHandlers<NotificationModule>();
+        services.AddMessaging<NotificationModule, NotificationDbContext>(
+            configuration,
+            messaging => messaging.Subscribe<OrderSucceededIntegrationEvent>()
+        );
 
         return services;
     }
