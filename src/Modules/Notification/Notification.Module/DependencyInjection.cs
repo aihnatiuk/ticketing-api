@@ -3,11 +3,17 @@ using BuildingBlocks.Application;
 using BuildingBlocks.Application.Abstractions;
 using BuildingBlocks.Infrastructure.Messaging.Configuration;
 using BuildingBlocks.Infrastructure.Persistence;
+using Mailtrap;
+using Mailtrap.Configuration;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Notification.Module.Channels;
+using Notification.Module.Delivery;
+using Notification.Module.Domain;
 using Notification.Module.Persistence;
 using Notification.Module.Persistence.Repositories;
+using Notification.Module.Templates.OrderConfirmation;
 
 namespace Notification.Module;
 
@@ -24,6 +30,39 @@ public static class DependencyInjection
             configuration,
             messaging => messaging.Subscribe<OrderSucceededIntegrationEvent>()
         );
+        services.AddDelivery(configuration);
+
+        return services;
+    }
+
+    private static IServiceCollection AddDelivery(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddSingleton<INotificationRenderer, OrderConfirmationRenderer>();
+        services.AddScoped<NotificationDispatchService>();
+        services.AddHostedService<NotificationDispatcher>();
+
+        IConfigurationSection mailtrapSection = configuration.GetSection(MailtrapEmailOptions.SectionName);
+
+        services
+            .AddOptions<MailtrapEmailOptions>()
+            .Bind(mailtrapSection)
+            .Validate(
+                o => !string.IsNullOrWhiteSpace(o.FromEmail),
+                $"{MailtrapEmailOptions.SectionName}:{nameof(MailtrapEmailOptions.FromEmail)} is not configured."
+            )
+            .ValidateOnStart();
+
+        services.AddMailtrapClient(mailtrapSection);
+        services
+            .AddOptions<MailtrapClientOptions>()
+            .Validate(
+                o => !string.IsNullOrWhiteSpace(o.ApiToken),
+                $"{MailtrapEmailOptions.SectionName}:{nameof(MailtrapClientOptions.ApiToken)} is not configured. "
+                    + "Store it in user secrets."
+            )
+            .ValidateOnStart();
+
+        services.AddKeyedScoped<INotificationChannel, MailtrapEmailChannel>(NotificationChannel.Email);
 
         return services;
     }
