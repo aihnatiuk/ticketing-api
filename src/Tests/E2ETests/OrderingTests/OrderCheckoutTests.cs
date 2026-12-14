@@ -5,6 +5,7 @@ using Booking.Application.Features.Orders.InitiatePayment;
 using Booking.Domain.Enums;
 using BuildingBlocks.Tests.Utils;
 using E2ETests.Utils;
+using Mailtrap.Emails.Requests;
 
 namespace E2ETests.OrderingTests;
 
@@ -76,6 +77,21 @@ public class OrderCheckoutTests(E2ETestWebApplicationFactory factory) : E2ETestB
                     @event.Venue.GeneralAdmissionCapacity - initialAdmissionQuantity,
                     admission.AvailableSeats
                 );
+            },
+            CancellationToken
+        );
+        await Eventually.AssertAsync(
+            timeoutToken =>
+            {
+                Assert.Single(
+                    MailtrapEmailClientFake.CapturedRequests,
+                    r =>
+                        r.Subject is { } subject
+                        && subject.Contains(order.Id.ToString())
+                        && subject.Contains("confirmed")
+                );
+
+                return Task.CompletedTask;
             },
             CancellationToken
         );

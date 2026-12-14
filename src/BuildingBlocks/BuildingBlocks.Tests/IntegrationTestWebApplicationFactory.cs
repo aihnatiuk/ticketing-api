@@ -9,6 +9,8 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Notification.Module.Channels;
+using Notification.Module.Delivery;
 using Respawn;
 using Testcontainers.MsSql;
 using Xunit;
@@ -26,6 +28,7 @@ public class IntegrationTestWebApplicationFactory : WebApplicationFactory<Progra
     [
         typeof(RabbitMqConsumerHostedService<>),
         typeof(OutboxProcessor<,>),
+        typeof(NotificationDispatcher),
     ];
 
     private readonly MsSqlContainer _dbContainer = MsSqlContainerFactory.CreateContainer();
@@ -40,6 +43,7 @@ public class IntegrationTestWebApplicationFactory : WebApplicationFactory<Progra
         builder.UseEnvironment("IntegrationTest");
         builder.UseSetting("ConnectionStrings:Database", _dbContainer.GetConnectionString());
         builder.UseSetting("Database:MigrateOnStartup", bool.TrueString);
+        builder.UseSetting($"{MailtrapEmailOptions.SectionName}:ApiToken", "token-to-pass-validation");
 
         builder.ConfigureTestServices(services =>
         {
@@ -47,8 +51,12 @@ public class IntegrationTestWebApplicationFactory : WebApplicationFactory<Progra
             [
                 .. services.Where(s =>
                     s.ServiceType == typeof(IHostedService)
-                    && s.ImplementationType is { IsGenericType: true } implementationType
-                    && ServicesToRemove.Contains(implementationType.GetGenericTypeDefinition())
+                    && s.ImplementationType is { } implementationType
+                    && ServicesToRemove.Contains(
+                        implementationType.IsGenericType
+                            ? implementationType.GetGenericTypeDefinition()
+                            : implementationType
+                    )
                 ),
             ];
 
