@@ -13,6 +13,7 @@ services:
       RabbitMq__HostName: rabbitmq
       RabbitMq__UserName: ${RABBITMQ_DEFAULT_USER}
       RabbitMq__Password: ${RABBITMQ_DEFAULT_PASS}
+      Notifications__Mailtrap__ApiToken: ${MAILTRAP_API_TOKEN}
     depends_on:
       mssql:
         condition: service_healthy
