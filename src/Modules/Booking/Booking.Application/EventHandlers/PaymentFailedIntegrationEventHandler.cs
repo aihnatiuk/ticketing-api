@@ -1,4 +1,5 @@
 using Booking.Application.Abstractions;
+using Booking.Application.Caching;
 using Booking.Application.Features.Orders.Common.Services;
 using Booking.Domain.Entities;
 using Booking.Domain.Enums;
@@ -16,6 +17,7 @@ internal sealed class PaymentFailedIntegrationEventHandler(
     IOrderRepository orders,
     IOrderingService orderingService,
     IUnitOfWork<BookingModule> unitOfWork,
+    IBookingCache cache,
     TimeProvider timeProvider
 ) : IIntegrationEventHandler<PaymentFailedIntegrationEvent>
 {
@@ -44,8 +46,12 @@ internal sealed class PaymentFailedIntegrationEventHandler(
         if (attemptsExhausted)
         {
             await orderingService.ReleaseAllReservationsAsync(order, cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+            await cache.InvalidateAvailabilityCacheAsync(order.EventId, cancellationToken);
         }
-
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        else
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
     }
 }
