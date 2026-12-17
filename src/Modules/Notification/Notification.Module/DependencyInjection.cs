@@ -14,6 +14,8 @@ using Notification.Module.Domain;
 using Notification.Module.Persistence;
 using Notification.Module.Persistence.Repositories;
 using Notification.Module.Templates.OrderConfirmation;
+using Polly;
+using Polly.Retry;
 
 namespace Notification.Module;
 
@@ -61,6 +63,21 @@ public static class DependencyInjection
                     + "Store it in user secrets."
             )
             .ValidateOnStart();
+
+        services.AddResiliencePipeline(
+            MailtrapEmailChannel.PipelineKey,
+            builder =>
+                builder.AddRetry(
+                    new RetryStrategyOptions
+                    {
+                        MaxRetryAttempts = 3,
+                        Delay = TimeSpan.FromMilliseconds(500),
+                        BackoffType = DelayBackoffType.Exponential,
+                        UseJitter = true,
+                        ShouldHandle = new PredicateBuilder().Handle<Exception>(MailtrapFailures.IsTransient),
+                    }
+                )
+        );
 
         services.AddKeyedScoped<INotificationChannel, MailtrapEmailChannel>(NotificationChannel.Email);
 

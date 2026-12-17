@@ -1,4 +1,3 @@
-using System.Net;
 using BuildingBlocks.Domain.Results;
 using Mailtrap;
 using Mailtrap.Configuration;
@@ -8,7 +7,8 @@ using Mailtrap.Emails.Requests;
 using Mailtrap.Emails.Responses;
 using Microsoft.Extensions.Options;
 using Notification.Module.Delivery;
-using Notification.Module.Domain;
+using Polly;
+using Polly.Registry;
 
 namespace Notification.Module.Channels;
 
@@ -18,9 +18,14 @@ namespace Notification.Module.Channels;
 internal sealed class MailtrapEmailChannel(
     IMailtrapClient client,
     IOptions<MailtrapClientOptions> clientOptions,
-    IOptions<MailtrapEmailOptions> emailOptions
+    IOptions<MailtrapEmailOptions> emailOptions,
+    ResiliencePipelineProvider<string> pipelineProvider
 ) : INotificationChannel
 {
+    public const string PipelineKey = "mailtrap-email";
+
+    private readonly ResiliencePipeline _pipeline = pipelineProvider.GetPipeline(PipelineKey);
+
     public async Task<Result> SendAsync(
         string recipient,
         RenderedNotification message,
@@ -42,7 +47,10 @@ internal sealed class MailtrapEmailChannel(
 
         try
         {
-            SendEmailResponse? response = await sender.Send(request, cancellationToken);
+            SendEmailResponse? response = await _pipeline.ExecuteAsync(
+                async token => await sender.Send(request, token),
+                cancellationToken
+            );
 
             return response is { Success: true }
                 ? Result.Success()
@@ -55,7 +63,7 @@ internal sealed class MailtrapEmailChannel(
         }
         catch (HttpRequestFailedException exception)
         {
-            return IsPermanent(exception.StatusCode)
+            return MailtrapFailures.IsPermanent(exception.StatusCode)
                 ? DeliveryErrors.ProviderRejected(exception.Message)
                 : DeliveryErrors.ProviderUnavailable(exception.Message);
         }
@@ -72,14 +80,4 @@ internal sealed class MailtrapEmailChannel(
             return DeliveryErrors.ProviderUnavailable("The request to Mailtrap timed out.");
         }
     }
-
-    private static bool IsPermanent(HttpStatusCode statusCode) =>
-        statusCode is >= HttpStatusCode.BadRequest and < HttpStatusCode.InternalServerError
-        && statusCode
-            is not (
-                HttpStatusCode.Unauthorized
-                or HttpStatusCode.Forbidden
-                or HttpStatusCode.RequestTimeout
-                or HttpStatusCode.TooManyRequests
-            );
 }
