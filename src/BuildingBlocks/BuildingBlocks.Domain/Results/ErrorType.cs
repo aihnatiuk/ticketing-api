@@ -5,4 +5,6 @@ public enum ErrorType
     NotFound,
     Conflict,
     Validation,
+    Transient,
+    Permanent,
 }

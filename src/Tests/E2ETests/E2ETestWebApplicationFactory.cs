@@ -2,9 +2,18 @@ using System.Data.Common;
 using BuildingBlocks.Infrastructure.Messaging.RabbitMq;
 using BuildingBlocks.Infrastructure.Persistence;
 using BuildingBlocks.Tests.Containers;
+using BuildingBlocks.Tests.Fakes.Mailtrap;
+using Mailtrap;
+using Mailtrap.Emails;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
+using Moq;
+using Notification.Module.Channels;
 using Respawn;
 using Testcontainers.MsSql;
 using Testcontainers.RabbitMq;
@@ -18,6 +27,8 @@ public sealed class E2ETestWebApplicationFactory : WebApplicationFactory<Program
 
     private DbConnection? _dbConnection;
     private Respawner? _respawner;
+
+    public ISendEmailClient MailtrapSendEmailClient { get; set; } = new SendEmailClientFake();
 
     private static void UseRabbitMqSettings(IWebHostBuilder builder, RabbitMqContainer container)
     {
@@ -36,8 +47,17 @@ public sealed class E2ETestWebApplicationFactory : WebApplicationFactory<Program
         builder.UseEnvironment("E2ETest");
         builder.UseSetting("ConnectionStrings:Database", _dbContainer.GetConnectionString());
         builder.UseSetting("Database:MigrateOnStartup", bool.TrueString);
+        builder.UseSetting($"{MailtrapEmailOptions.SectionName}:ApiToken", "token-to-pass-validation");
 
         UseRabbitMqSettings(builder, _rabbitMqContainer);
+
+        builder.ConfigureTestServices(services =>
+        {
+            var mailtrapClientMock = new Mock<IMailtrapClient>(MockBehavior.Strict);
+            mailtrapClientMock.Setup(m => m.Email()).Returns(() => MailtrapSendEmailClient);
+            services.RemoveAll<IMailtrapClient>();
+            services.AddSingleton(mailtrapClientMock.Object);
+        });
     }
 
     public async ValueTask InitializeAsync()

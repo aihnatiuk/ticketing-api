@@ -10,6 +10,7 @@
   <Folder Name="/Modules/" />
   <Folder Name="/Modules/Booking/">
     <Project Path="Modules/Booking/Booking.Application/Booking.Application.csproj" />
+    <Project Path="Modules/Booking/Booking.Contracts/Booking.Contracts.csproj" />
     <Project Path="Modules/Booking/Booking.Domain/Booking.Domain.csproj" />
     <Project Path="Modules/Booking/Booking.Infrastructure/Booking.Infrastructure.csproj" />
     <Project Path="Modules/Booking/Booking.Presentation/Booking.Presentation.csproj" />

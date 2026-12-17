@@ -1,4 +1,5 @@
 using System.Net.Http.Headers;
+using BuildingBlocks.Tests.Fakes.Mailtrap;
 using E2ETests.ApiClients;
 using E2ETests.Utils;
 
@@ -23,6 +24,7 @@ public class E2ETestBase : IAsyncLifetime
         PaymentApi = new PaymentApi(_apiClient);
 
         TestScenario = new TestScenario(CatalogApi, BookingApi, CancellationToken);
+        MailtrapEmailClientFake = new SendEmailClientFake();
     }
 
     protected CatalogApi CatalogApi { get; }
@@ -33,7 +35,13 @@ public class E2ETestBase : IAsyncLifetime
 
     protected TestScenario TestScenario { get; }
 
-    public async ValueTask InitializeAsync() => await _factory.ResetDatabaseAsync();
+    protected SendEmailClientFake MailtrapEmailClientFake { get; }
+
+    public async ValueTask InitializeAsync()
+    {
+        await _factory.ResetDatabaseAsync();
+        _factory.MailtrapSendEmailClient = MailtrapEmailClientFake;
+    }
 
     public ValueTask DisposeAsync()
     {
